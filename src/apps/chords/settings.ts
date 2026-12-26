@@ -34,8 +34,10 @@ export type ChordsSettings = {
   chordsBends: boolean;
   /** The volume hand's fingers play melodies, and the volume stays full. */
   chordsFingers: boolean;
-  /** A held finger goes on with a riff instead of one long note. */
+  /** Each finger plays its own type of riff instead of one long note. */
   chordsRiffs: boolean;
+  /** The fewest steps of the scale that riffs, fingers and the top of the chords move, 1..4. */
+  chordsGap: number;
   chordsLevel: number;
   chordsMelodyLevel: number;
 };
@@ -56,6 +58,7 @@ export const CHORDS_DEFAULTS: ChordsSettings = {
   chordsBends: true,
   chordsFingers: true,
   chordsRiffs: true,
+  chordsGap: 2,
   chordsLevel: 50,
   chordsMelodyLevel: 80,
 };

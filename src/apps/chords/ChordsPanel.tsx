@@ -76,6 +76,9 @@ export function ChordsPanel() {
       <ToggleRow {...row} k="chordsFingers" />
       <Hint>{t("chords.fingersHint")}</Hint>
       <ToggleRow {...row} k="chordsRiffs" />
+      <Hint>{t("chords.riffsHint")}</Hint>
+      <NumberRow {...row} k="chordsGap" min={1} max={4} />
+      <Hint>{t("chords.gapHint")}</Hint>
       <NumberRow {...row} k="chordsMelodyLevel" min={0} max={100} step={5} unit=" %" />
     </>
   );

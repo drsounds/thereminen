@@ -1,0 +1,15 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "hum",
+  "name": "NYNNA",
+  "title": "Humming",
+  "version": "1.0.0",
+  "description": "A humming voice picks the chords and plays melodies in time and in key, and a hummed phrase becomes a song (Spotify's Basic Pitch, on the device).",
+  "kind": "input",
+  "settingsGroup": "hum",
+  "defaultEnabled": true,
+  "dependencies": {
+    "chords": "^1.0.0"
+  },
+  "order": -39
+}

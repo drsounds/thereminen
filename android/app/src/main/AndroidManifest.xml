@@ -44,6 +44,11 @@
     <!-- Hand tracking. Asked for at runtime by Capacitor's BridgeWebChromeClient when the web app
          calls getUserMedia. The picture never leaves the device. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Humming (apps/hum). Asked for the same way, when the user switches it on. The sound never
+         leaves the device. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Not required: the theremin can be played by touch, and on devices with only one camera. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />

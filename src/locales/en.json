@@ -102,6 +102,10 @@
         "label": "CHORDS",
         "desc": "Chord progressions and finger melodies"
       },
+      "hum": {
+        "label": "HUMMING",
+        "desc": "Hum chords, melodies and whole songs"
+      },
       "bodymin": {
         "label": "BODYMIN",
         "desc": "Play with your whole body: clean, walk, sit or turn"
@@ -284,6 +288,14 @@
     "hint": "The hand by the rod plays chords. Its gesture goes on to the next chord, and so does a tap on the chord's name or each new touch on the screen. After six seconds without that hand the progression starts over.",
     "fitting": "fits the hand",
     "fingersHint": "The other hand plays melodies instead of volume: bend one finger at a time. Each has its own note in the chord, and with riffs on, a finger you hold goes on with a riff. A closed fist is a rest.",
+    "riffsHint": "Each finger is a type of riff: the index finger climbs and falls, the middle finger leaps, the ring finger swings between octaves and the little finger tumbles down. Change finger and the riff changes on the way. They play the notes of the current chord, in the octaves right above it.",
+    "gapHint": "How far notes move at least: from one note of a riff to the next, when a finger changes the chord, and on top of each new chord. 1 is any step of the scale, 2 a third, 3 a fourth and 4 a fifth.",
+    "riffValue": {
+      "arpeggio": "arpeggio",
+      "leaps": "leaps",
+      "octaves": "octaves",
+      "cascade": "cascade"
+    },
     "nextAria": "Chord {{now}}. Go on to {{next}}",
     "scale": {
       "major": "major",
@@ -329,6 +341,53 @@
     },
     "heightHint": "Lift or lower the hand by the rod to move the note to the nearest harmonic note above or below. The rings on the rod show the steps; the middle one leaves it as it is.",
     "bendsHint": "In front of the camera, bend one finger of the hand by the rod to move its own note of the chord to the nearest one that fits: up, or down when the hand is low on the rod. The index finger has the lowest note. Straighten it and the note goes back."
+  },
+  "hum": {
+    "hint": "Hum, and your voice joins in: its pitch picks chords that hold the note, and plays along as a melody. Both keep to the beat and the key set under Chords. The sound never leaves this device.",
+    "chordsOff": "Humming needs chords. Turn them on",
+    "phraseHint": "Press the red dot, hum a whole phrase and press again. Basic Pitch writes it down on this device, and it comes back as a song with chords, in time and in key, that you can play the theremin over.",
+    "headphonesHint": "Headphones follow a voice best. Without them the microphone leaves out what the speakers play.",
+    "listening": "Hum…",
+    "recording": "Recording, {{seconds}} s",
+    "thinking": "Writing it down, {{percent}} %",
+    "empty": "No notes heard. Try again, a little louder.",
+    "failed": "That didn't work. Try again.",
+    "record": "Hum a phrase",
+    "stop": "Finish the phrase",
+    "play": "Play the song",
+    "pause": "Stop the song",
+    "clear": "Delete the song",
+    "mic": {
+      "starting": "Starting the microphone…",
+      "denied": "The microphone isn't allowed. Allow it in the browser's or the phone's settings.",
+      "missing": "No microphone found",
+      "busy": "Something else is using the microphone. Turn humming off and on again.",
+      "insecure": "The microphone needs a secure (https) page",
+      "failed": "The microphone could not start"
+    },
+    "roleValue": {
+      "both": "chords and melody",
+      "chords": "chords",
+      "melody": "melody"
+    },
+    "snapValue": {
+      "chord": "the chord",
+      "scale": "the scale",
+      "off": "the nearest note"
+    },
+    "intervalValue": {
+      "0": "none",
+      "2": "a third above",
+      "4": "a fifth above",
+      "5": "a sixth above",
+      "7": "an octave above",
+      "-2": "a third below",
+      "-5": "a sixth below"
+    },
+    "keyValue": {
+      "move": "moved to the key",
+      "stay": "kept where it is"
+    }
   },
   "bodymin": {
     "hint": "Your whole body plays instead of your hands. Prop the device up and step back until all of you is in the picture.",
@@ -519,12 +578,22 @@
     "chordsBends": "FINGERS CHANGE THE CHORD",
     "chordsFingers": "FINGER MELODIES",
     "chordsRiffs": "RIFFS",
+    "chordsGap": "STEP GAP",
     "chordsTempo": "TEMPO",
     "chordsMeter": "BEATS IN A BAR",
     "chordsTiming": "CHORDS CHANGE ON",
     "chordsMelodyTiming": "MELODIES CHANGE ON",
     "chordsHeight": "HEIGHT MOVES",
     "chordsMelodyLevel": "MELODY LEVEL",
+    "humOn": "HUMMING",
+    "humRole": "HUMMING PLAYS",
+    "humSnap": "HUMMING FOLLOWS",
+    "humInterval": "SECOND VOICE",
+    "humOctave": "OCTAVES UP",
+    "humLevel": "HUMMING LEVEL",
+    "humKey": "HUMMED PHRASE IS",
+    "humSensitivity": "MICROPHONE SENSITIVITY",
+    "humHeadphones": "HEADPHONES",
     "bodyminOn": "PLAY WITH THE WHOLE BODY",
     "bodyminSensitivity": "MOVEMENT SENSITIVITY",
     "bodyminStill": "VOLUME WHEN STILL",
@@ -546,6 +615,10 @@
     "chords": {
       "name": "CHORDS",
       "desc": "Chords in a scale that a gesture moves on, and melodies with the fingers of the other hand."
+    },
+    "hum": {
+      "name": "HUMMING",
+      "desc": "Your voice picks chords, plays melodies and becomes songs, in time and in key."
     },
     "bodymin": {
       "name": "BODYMIN",
