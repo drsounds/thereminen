@@ -288,6 +288,14 @@
     "hint": "Handen vid staven spelar ackord. Dess gest går vidare till nästa ackord, och det gör också ett tryck på ackordets namn eller varje ny beröring på skärmen. Efter sex sekunder utan den handen börjar följden om.",
     "fitting": "passar handen",
     "fingersHint": "Den andra handen spelar melodier i stället för volym: böj ett finger i taget. Varje finger har sin egen ton i ackordet, och med riff på fortsätter ett finger du håller böjt med ett riff. En knuten näve är paus.",
+    "riffsHint": "Varje finger är en typ av riff: pekfingret klättrar upp och ner, långfingret gör språng, ringfingret pendlar mellan oktaver och lillfingret faller nedåt. Byt finger så byts riffet på vägen. De spelar det aktuella ackordets toner, i oktaverna närmast ovanför det.",
+    "gapHint": "Hur långt toner minst flyttar sig: från en ton till nästa i ett riff, när ett finger ändrar ackordet och överst i varje nytt ackord. 1 är vilket skalsteg som helst, 2 en ters, 3 en kvart och 4 en kvint.",
+    "riffValue": {
+      "arpeggio": "arpeggio",
+      "leaps": "språng",
+      "octaves": "oktaver",
+      "cascade": "kaskad"
+    },
     "nextAria": "Ackord {{now}}. Gå vidare till {{next}}",
     "scale": {
       "major": "dur",
@@ -570,6 +578,7 @@
     "chordsBends": "FINGRAR ÄNDRAR ACKORDET",
     "chordsFingers": "FINGERMELODIER",
     "chordsRiffs": "RIFF",
+    "chordsGap": "STEGAVSTÅND",
     "chordsTempo": "TEMPO",
     "chordsMeter": "SLAG PER TAKT",
     "chordsTiming": "ACKORD BYTS PÅ",
