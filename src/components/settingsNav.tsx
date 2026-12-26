@@ -24,6 +24,7 @@ import {
   ListMusic,
   Music,
   Palette,
+  PersonStanding,
   Piano,
   RadioTower,
   Save,
@@ -63,6 +64,7 @@ export type SettingsGroupId =
   | "instrument"
   | "tuning"
   | "chords"
+  | "bodymin"
   | "gestures"
   | "keys"
   | "tone"
@@ -92,6 +94,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
   { id: "instrument", category: "play", icon: RadioTower },
   { id: "tuning", category: "play", icon: Music },
   { id: "chords", category: "play", icon: ListMusic },
+  { id: "bodymin", category: "play", icon: PersonStanding },
   { id: "gestures", category: "play", icon: Hand },
   { id: "keys", category: "play", icon: Piano },
   { id: "tone", category: "sound", icon: AudioWaveform },

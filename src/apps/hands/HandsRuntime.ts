@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
-import type { Hand, HandRole, Vec3 } from "@/core/performance/types";
+import type { CameraView, Hand, HandRole, Vec3 } from "@/core/performance/types";
 import { Camera, CameraError, type CameraProblem } from "./Camera";
 import { HandSmoother } from "./HandSmoother";
 import { HandTracker } from "./HandTracker";
@@ -108,6 +108,7 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
     this.ctx.scene.background = this.backdrop;
     this.ctx.scene.backgroundIntensity = 1;
     this.dropHands();
+    this.ctx.performance.view = null;
     this.setStatus({ state: "off" });
   }
 
@@ -120,6 +121,7 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
       if (this.status.state !== "starting") void this.openCamera(s.cameraFacing);
     }
     this.frameView(frame.camera, s);
+    frame.performance.view = this.view(s);
     if (!frame.performance.playback) this.readHands(frame, s);
     this.mesh.group.visible = s.handsVisible;
     if (this.drawnVersion !== frame.performance.handsVersion) {
@@ -149,6 +151,13 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
   private setStatus(status: CameraStatus) {
     this.status = status;
     for (const l of [...this.listeners]) l();
+  }
+
+  private view(s: Readonly<HandsSettings>): CameraView | null {
+    if (!this.camera || this.camera.video.readyState < 2) return null;
+    const { video, mirrored } = this.camera;
+    const { videoWidth: width, videoHeight: height } = video;
+    return { video, width, height, mirrored, fov: s.cameraFov };
   }
 
   /** Lines the 3D camera up with the picture and crops the picture to cover the view. */
@@ -189,6 +198,8 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
       this.pointersWereDown = false;
       this.dropHands();
     }
+    // The whole body plays: its hands are too small to track, and it takes the time instead.
+    if (frame.performance.body) return this.dropHands();
     const video = this.camera?.video;
     if (!video || !this.tracker || video.readyState < 2) return;
     if (video.currentTime === this.lastVideoTime) return;

@@ -31,9 +31,14 @@ Each frame the apps run by the manifest's `order`, lowest first.
    or drawing). Its notes go through the `KeyBus`, so takes record them; `Performance.harmony` pulls
    the theremin's voice to the chord. `BeatClock` counts from the first note; on each line of the
    grid `ChordPlayer` looks at the hands, and what it sees there holds until the next one.
-4. **gestures** turns pinches and tilts into modulations.
-5. **tone** and **grains** play `hz` and `gain`. **keys** sends notes through the `KeyBus`.
-6. **recorder** writes it all down, or during replay takes the place of the hands.
+4. **bodymin**, when on, finds the whole body in the camera picture (`Performance.view`) and writes
+   what it plays to `Performance.body`; **hands** then rests, and **theremin** plays that on the next
+   frame. `BodyReader.ts` (landmarks to movement) and `BodyVoice.ts` (movement to sound) have no
+   audio or drawing, and are the same in Soarfulness apart from their imports. Steps go through the
+   `KeyBus`.
+5. **gestures** turns pinches and tilts into modulations.
+6. **tone** and **grains** play `hz` and `gain`. **keys** sends notes through the `KeyBus`.
+7. **recorder** writes it all down, or during replay takes the place of the hands.
 
 Sound: sources → equalizer → impulse response → reverb → volume → limiter → speakers and recorder.
 

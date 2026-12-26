@@ -13,6 +13,8 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { BodyminDisplay } from "@/apps/bodymin/BodyminDisplay";
+import { useBodyminStatus } from "@/apps/bodymin/bodyminLink";
 import { ChordDisplay } from "@/apps/chords/ChordDisplay";
 import { HANDS_DEFAULTS } from "@/apps/hands/settings";
 import { ScreenKeys } from "@/apps/keys/ScreenKeys";
@@ -152,6 +154,7 @@ export function Hud({ studio }: { studio: Studio }) {
       {!settingsOpen && <Messages studio={studio} />}
 
       <div className="flex flex-col items-center gap-3">
+        <BodyminDisplay />
         <ChordDisplay />
         <div className="flex items-center gap-3">
           {recorderOn && <RecordButton />}
@@ -273,6 +276,8 @@ function Messages({ studio }: { studio: Studio }) {
   const { t } = useTranslation();
   const { status } = useCamera();
   const { state, notice } = useRecorder();
+  // The body says for itself how it goes.
+  const bodyPlays = useBodyminStatus() !== null;
   const [played, setPlayed] = useState(false);
   const [shownNotice, setShownNotice] = useState(notice);
   useEffect(() => {
@@ -296,11 +301,11 @@ function Messages({ studio }: { studio: Studio }) {
       ? t(`camera.error.${status.problem}`)
       : status.state === "starting"
         ? t("camera.starting")
-        : status.state === "on" && status.trackerFailed
+        : status.state === "on" && !bodyPlays && status.trackerFailed
           ? t("camera.trackerFailed")
-          : status.state === "on" && !status.tracking
+          : status.state === "on" && !bodyPlays && !status.tracking
             ? t("camera.loadingModel")
-            : played
+            : played || bodyPlays
               ? null
               : status.state === "on"
                 ? t("hud.howToHands")

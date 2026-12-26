@@ -41,6 +41,29 @@ export type Harmony = {
 /** Where the instrument stands, and how big it is (1 = 0.42 m wide). */
 export type InstrumentPose = { x: number; y: number; z: number; scale: number; flipped: boolean };
 
+/** What a whole body in the picture plays, in place of the hands (apps/bodymin). */
+export type BodyLead = {
+  /** 0 the lowest note .. 1 the highest. */
+  height: number;
+  /** 0..1 */
+  volume: number;
+  /** Semitones added to the note. */
+  shift: number;
+  /** 0 as bright as the tone is set .. 1 dark. */
+  muffled: number;
+};
+
+/** The camera picture, for apps that look at it too. */
+export type CameraView = {
+  video: HTMLVideoElement;
+  width: number;
+  height: number;
+  /** Shown like a mirror. */
+  mirrored: boolean;
+  /** Field of view along the picture's long side, degrees. */
+  fov: number;
+};
+
 /** One moment of a take's movements. */
 export type MovementFrame = {
   /** Milliseconds from the start of the take. */
