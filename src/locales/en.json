@@ -310,7 +310,20 @@
       "scale": "follows the scale",
       "free": "as tuned",
       "silent": "silent"
-    }
+    },
+    "timing": {
+      "off": "right away",
+      "half": "the half beat",
+      "beat": "the beat",
+      "bar": "the bar"
+    },
+    "timingHint": "Keeps you in time: a new chord, or a new place of the hand, takes effect on the next beat or bar, and where the hand is right then decides. The first note is the first beat.",
+    "height": {
+      "off": "nothing",
+      "note": "the theremin’s note",
+      "chord": "one note of the chord"
+    },
+    "heightHint": "Lift or lower the hand by the rod to move the note to the nearest harmonic note above or below. The rings on the rod show the steps; the middle one leaves it as it is."
   },
   "keys": {
     "hint": "On a computer keyboard, A to ; are the white keys and the row above has the black ones. Z and X change octave.",
@@ -477,6 +490,10 @@
     "chordsFingers": "FINGER MELODIES",
     "chordsRiffs": "RIFFS",
     "chordsTempo": "TEMPO",
+    "chordsMeter": "BEATS IN A BAR",
+    "chordsTiming": "CHORDS CHANGE ON",
+    "chordsMelodyTiming": "MELODIES CHANGE ON",
+    "chordsHeight": "HEIGHT MOVES",
     "chordsMelodyLevel": "MELODY LEVEL"
   },
   "apps": {
