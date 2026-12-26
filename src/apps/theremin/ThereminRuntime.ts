@@ -1,0 +1,109 @@
+import * as THREE from "three";
+import { palmPoint, pitchPoint } from "@/apps/hands/handSpace";
+import { TUNING_DEFAULTS } from "@/apps/tuning/settings";
+import { pickSlice } from "@/core/apps/settings";
+import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
+import { hzToMidi, midiToHz } from "@/core/performance/music";
+import type { InstrumentPose } from "@/core/performance/types";
+import { INSTRUMENT_WIDTH, pitchDistance, readPitch, readVolume, volumeDistance } from "./mapping";
+import type { ThereminSettings } from "./settings";
+import { ThereminModel } from "./ThereminModel";
+
+const RAD = Math.PI / 180;
+
+/** Turns hands near the antennas into pitch and loudness, and draws the instrument. */
+export class ThereminRuntime implements AppRuntime<ThereminSettings> {
+  private readonly model = new ThereminModel();
+  private readonly lights = new THREE.Group();
+  private heldVolume = 1;
+
+  constructor(private readonly ctx: SceneAppContext) {
+    const key = new THREE.DirectionalLight(0xfff0e0, 2.4);
+    key.position.set(-0.5, 1.2, 1);
+    const rim = new THREE.DirectionalLight(0x9b7bff, 1.4);
+    rim.position.set(1, 0.6, -0.6);
+    this.lights.add(key, rim, new THREE.HemisphereLight(0xdfe6ff, 0x2a1a30, 1.3));
+    ctx.scene.add(this.model.group, this.model.beams, this.lights);
+  }
+
+  frame({ performance: perf, camera, dt }: FrameContext, s: Readonly<ThereminSettings>) {
+    const tuning = pickSlice(TUNING_DEFAULTS, this.ctx.currentSettings());
+    this.ctx.rig.setVolume((s.masterVolume / 100) ** 2);
+    if (!perf.playback) {
+      perf.instrument = poseIn(camera, s);
+      this.play(perf, s, tuning, dt);
+    }
+    const pitch = perf.hand("pitch");
+    const volume = perf.hand("volume");
+    this.model.group.visible = s.instrumentVisible;
+    this.model.setPose(perf.instrument);
+    this.model.setGuide(s.noteGuide, s.pitchReach / 100, tuning);
+    this.model.update(
+      perf.instrument,
+      pitch ? pitchPoint(pitch) : null,
+      volume ? palmPoint(volume) : null,
+      perf.gain,
+    );
+  }
+
+  shutdown() {
+    this.ctx.performance.gain = 0;
+  }
+
+  dispose() {
+    this.ctx.scene.remove(this.model.group, this.model.beams, this.lights);
+    this.model.dispose();
+  }
+
+  private play(
+    perf: FrameContext["performance"],
+    s: Readonly<ThereminSettings>,
+    tuning: typeof TUNING_DEFAULTS,
+    dt: number,
+  ) {
+    const depth = s.depthInfluence / 100;
+    const pitchHand = perf.hand("pitch");
+    const volumeHand = perf.hand("volume");
+
+    let volume: number;
+    if (volumeHand) {
+      const d = volumeDistance(palmPoint(volumeHand), perf.instrument, depth);
+      volume = this.heldVolume = readVolume(d, s.volumeReach / 100);
+    } else {
+      volume = { full: 1, hold: this.heldVolume, silent: 0 }[s.noVolumeHand] ?? 1;
+    }
+
+    let target = 0;
+    if (pitchHand) {
+      const d = pitchDistance(pitchPoint(pitchHand), perf.instrument, depth);
+      const reading = readPitch(d, s.pitchReach / 100, tuning);
+      const pinched = !s.pinchToPlay || pitchHand.pinch > 0.75;
+      target = pinched ? volume * reading.presence : 0;
+      // Out of silence a note starts where the hand is, instead of sliding there.
+      const tau = tuning.tuningGlide / 1000;
+      const follow = perf.gain < 0.01 || tau <= 0 ? 1 : 1 - Math.exp(-dt / tau);
+      const from = hzToMidi(perf.hz);
+      perf.hz = midiToHz(from + (reading.note - from) * follow);
+    }
+    perf.gain += (target - perf.gain) * (1 - Math.exp(-dt / 0.03));
+    if (perf.gain < 1e-4) perf.gain = 0;
+  }
+}
+
+/** Where the instrument stands: placed in the view, and never wider than it. */
+export function poseIn(
+  camera: THREE.PerspectiveCamera,
+  s: Readonly<ThereminSettings>,
+): InstrumentPose {
+  const z = -Math.max(0.15, s.instrumentDistance / 100);
+  const halfHeight = -z * Math.tan((camera.fov * RAD) / 2);
+  const halfWidth = halfHeight * camera.aspect;
+  const fit = Math.min(1, (halfWidth * 2 * 0.92) / INSTRUMENT_WIDTH);
+  return {
+    x: (s.instrumentX / 100) * halfWidth,
+    y: (s.instrumentY / 100) * halfHeight,
+    z,
+    scale: Math.max(0.05, (fit * s.instrumentSize) / 100),
+    flipped: s.leftHanded,
+  };
+}

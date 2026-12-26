@@ -1,0 +1,13 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "reverb",
+  "name": "EFTERKLANG",
+  "title": "Reverb",
+  "version": "1.0.0",
+  "description": "An algorithmic room.",
+  "kind": "effect",
+  "settingsGroup": "reverb",
+  "defaultEnabled": true,
+  "dependencies": {},
+  "order": 30
+}

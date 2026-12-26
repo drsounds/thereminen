@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Thereminen app manifest",
+  "description": "src/apps/<id>/manifest.json: see src/core/apps/types.ts (AppManifest) and ARCHITECTURE.md.",
+  "type": "object",
+  "required": ["id", "name", "title", "version", "description", "kind"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "Equal to the folder name."
+    },
+    "name": {
+      "type": "string",
+      "description": "The in-app (Swedish) label, e.g. EFTERKLANG."
+    },
+    "title": {
+      "type": "string",
+      "description": "Plain English title."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": ["source", "effect", "scene-fx", "input", "feature"]
+    },
+    "settingsGroup": {
+      "enum": [
+        "state",
+        "takes",
+        "hands",
+        "instrument",
+        "tuning",
+        "gestures",
+        "keys",
+        "tone",
+        "grains",
+        "samples",
+        "equalizer",
+        "impulse",
+        "reverb",
+        "appearance",
+        "apps",
+        "app"
+      ]
+    },
+    "defaultEnabled": {
+      "type": "boolean"
+    },
+    "switchable": {
+      "type": "boolean"
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "optionalDependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "order": {
+      "type": "number",
+      "description": "Start and frame order of the app's runtime (lower first, default 0)."
+    },
+    "webOnly": {
+      "type": "boolean",
+      "description": "Only on the web site: switched off inside the native app."
+    }
+  }
+}

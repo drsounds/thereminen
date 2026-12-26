@@ -1,0 +1,484 @@
+{
+  "common": {
+    "on": "på",
+    "off": "av",
+    "close": "Stäng",
+    "save": "Spara",
+    "delete": "Ta bort",
+    "cancel": "Avbryt",
+    "decreaseAria": "Minska {{label}}",
+    "increaseAria": "Öka {{label}}",
+    "typeToOverride": "Tryck på värdet för att skriva in ett",
+    "typedOutOfRange": "Inskrivet värde, utanför reglagets område"
+  },
+  "splash": {
+    "tagline": "Spela theremin i luften. Händerna är instrumentet, kameran ser dem.",
+    "start": "Spela med kamera",
+    "startWithoutCamera": "Spela med fingrarna",
+    "privacy": "Kamerabilden analyseras bara på den här enheten. Den laddas aldrig upp.",
+    "failed": "3D-grafiken eller ljudet kunde inte starta i den här webbläsaren."
+  },
+  "hud": {
+    "settings": "Inställningar",
+    "closeSettings": "Stäng inställningar",
+    "mute": "Stäng av ljudet",
+    "unmute": "Slå på ljudet",
+    "flipCamera": "Byt kamera",
+    "fullscreen": "Helskärm",
+    "exitFullscreen": "Lämna helskärm",
+    "showKeys": "Visa tangenter",
+    "hideKeys": "Dölj tangenter",
+    "record": "Spela in en tagning",
+    "stop": "Stoppa",
+    "rec": "SPELA IN",
+    "howToHands": "Håll upp båda händerna mot kameran. För ena handen mot staven för högre ton, och sänk den andra mot ringen för svagare.",
+    "howToTouch": "Tryck och dra nära staven för att spela. Närmare ger högre ton. Styr volymen med ett andra finger ovanför ringen."
+  },
+  "camera": {
+    "turnOn": "Slå på kameran",
+    "turnOff": "Stäng av kameran",
+    "starting": "Startar kameran…",
+    "loadingModel": "Laddar handspårningen…",
+    "trackerFailed": "Handspårningen kunde inte laddas. Det går fortfarande att spela med fingrarna.",
+    "facing": {
+      "user": "fram (selfie)",
+      "environment": "bak"
+    },
+    "privacy": "Händerna spåras på den här enheten. Bilden laddas aldrig upp, och sparas bara om du spelar in film.",
+    "error": {
+      "denied": "Ingen åtkomst till kameran. Tillåt den i webbläsarens eller telefonens inställningar och slå sedan på kameran. Det går också att spela med fingrarna.",
+      "missing": "Ingen kamera hittades. Det går att spela med fingrarna.",
+      "busy": "Kameran används av en annan app. Stäng den och slå sedan på kameran.",
+      "insecure": "Kameran fungerar bara över https.",
+      "failed": "Kameran kunde inte starta. Det går att spela med fingrarna."
+    }
+  },
+  "settings": {
+    "language": "SPRÅK",
+    "build": "Bygge {{number}} ({{commit}}), {{date}}",
+    "backAriaLabel": "Tillbaka till alla inställningar",
+    "tabsAriaLabel": "Inställningsgrupper",
+    "search": {
+      "placeholder": "Sök inställningar",
+      "clear": "Rensa sökningen",
+      "noResults": "Inga inställningar matchar."
+    },
+    "layout": {
+      "toList": "Visa som lista",
+      "toTabs": "Visa som flikar"
+    },
+    "categories": {
+      "play": "SPELA",
+      "sound": "LJUD",
+      "effects": "EFFEKTER",
+      "system": "SYSTEM"
+    },
+    "apps": {
+      "hint": "Slå på och av delar av instrumentet. En del som är av är tyst och drar ingen ström.",
+      "needs": "behöver {{list}}"
+    },
+    "groups": {
+      "state": {
+        "label": "FÖRVAL",
+        "desc": "Spara och ladda dina inställningar"
+      },
+      "takes": {
+        "label": "INSPELNINGAR",
+        "desc": "Spela upp, exportera och importera tagningar"
+      },
+      "hands": {
+        "label": "KAMERA & HÄNDER",
+        "desc": "Vilken kamera, och hur händerna spåras"
+      },
+      "instrument": {
+        "label": "INSTRUMENT",
+        "desc": "Volym, räckvidd och placering"
+      },
+      "tuning": {
+        "label": "STÄMNING",
+        "desc": "Omfång, skala, korrigering och glid"
+      },
+      "gestures": {
+        "label": "GESTER",
+        "desc": "Styr ljudet genom att nypa och luta"
+      },
+      "keys": {
+        "label": "TANGENTER",
+        "desc": "Pianotangenter på skärm och tangentbord"
+      },
+      "tone": {
+        "label": "TON",
+        "desc": "Vågform, filter, dist och vibrato"
+      },
+      "grains": {
+        "label": "KORN",
+        "desc": "Spela en ljudfil som ett moln av korn"
+      },
+      "samples": {
+        "label": "LJUDFILER",
+        "desc": "Ladda upp egna korta ljud"
+      },
+      "equalizer": {
+        "label": "EQUALIZER",
+        "desc": "Lågskärning och fem band"
+      },
+      "impulse": {
+        "label": "IMPULSSVAR",
+        "desc": "Spela genom brus eller valfri ljudfil"
+      },
+      "reverb": {
+        "label": "EFTERKLANG",
+        "desc": "Rummets storlek, tid och dämpning"
+      },
+      "appearance": {
+        "label": "UTSEENDE",
+        "desc": "Tema och färger"
+      },
+      "apps": {
+        "label": "APPAR",
+        "desc": "Slå på och av delar"
+      },
+      "app": {
+        "label": "ALLMÄNT",
+        "desc": "Språk och appuppdateringar"
+      }
+    }
+  },
+  "appearance": {
+    "theme": "TEMA",
+    "themes": {
+      "aqua": "Aqua",
+      "scifi": "Sci-fi",
+      "spa": "Spa",
+      "glass": "Flytande glas"
+    },
+    "scheme": "FÄRGER",
+    "schemes": {
+      "dark": "mörka",
+      "light": "ljusa"
+    },
+    "hue": "ACCENTFÄRG",
+    "blur": "OSKARP BAKGRUND",
+    "glass": {
+      "blur": "OSKÄRPA",
+      "refraction": "BRYTNING",
+      "saturation": "MÄTTNAD",
+      "tintHue": "TONFÄRG",
+      "tintStrength": "TONSTYRKA",
+      "opacity": "OPACITET",
+      "highlight": "GLANS",
+      "radius": "HÖRNRADIE"
+    }
+  },
+  "presets": {
+    "namePlaceholder": "Namn på förvalet",
+    "unnamed": "Förval",
+    "empty": "Inga förval än. Ge de nuvarande inställningarna ett namn och spara dem.",
+    "load": "Ladda",
+    "export": "Exportera",
+    "import": "Importera förval",
+    "reset": "Återställ alla inställningar",
+    "failed": "Det gick inte: {{message}}",
+    "ask": {
+      "load": {
+        "title": "Ladda förvalet?",
+        "message": "Det ersätter de nuvarande inställningarna.",
+        "confirm": "Ladda"
+      },
+      "delete": {
+        "title": "Ta bort förvalet?",
+        "message": "Det går inte att ångra.",
+        "confirm": "Ta bort"
+      },
+      "reset": {
+        "title": "Återställ alla inställningar?",
+        "message": "Förval, ljudfiler och inspelningar behålls.",
+        "confirm": "Återställ"
+      }
+    }
+  },
+  "takes": {
+    "hint": "En tagning innehåller handrörelser, tangenter, vridna reglage och ljudet. Den stannar vid {{minutes}} minuter och sparas på den här enheten.",
+    "empty": "Inga tagningar än. Tryck på SPELA IN för att göra en.",
+    "import": "Importera tagning (.json)",
+    "replay": "Spela upp",
+    "stop": "Stoppa",
+    "listen": "Lyssna",
+    "saveWav": "Spara ljud (WAV)",
+    "saveVideo": "Spara film",
+    "saveMidi": "Spara MIDI",
+    "saveJson": "Spara rörelser (JSON)",
+    "rename": "Byt namn",
+    "deleteTitle": "Ta bort {{name}}?",
+    "deleteMessage": "Ljud, rörelser och film tas bort. Det går inte att ångra.",
+    "failed": "Det gick inte: {{message}}"
+  },
+  "recorderNotice": {
+    "saved": "Tagningen är sparad. Den finns under Inställningar, Inspelningar.",
+    "saveFailed": "Tagningen kunde inte sparas. Enheten kan ha ont om plats.",
+    "startFailed": "Det gick inte att starta.",
+    "noVideo": "Webbläsaren kan inte spela in film. Allt annat spelas in.",
+    "limit": "Tagningen nådde tidsgränsen och sparades."
+  },
+  "samples": {
+    "builtin": {
+      "choir": "Kör (inbyggd)",
+      "glass": "Glas (inbyggd)"
+    },
+    "hint": "Korta ljud fungerar bäst. De sparas på den här enheten och laddas aldrig upp till en server. Grundtonen gissas; justera den om kornen låter falskt.",
+    "empty": "Inga ljudfiler än.",
+    "upload": "Ladda upp ett ljud",
+    "reading": "Läser filen…",
+    "useAsGrains": "Korn",
+    "useAsImpulse": "Impuls",
+    "root": "grundton {{note}}",
+    "deleteTitle": "Ta bort {{name}}?",
+    "deleteMessage": "Förval och tagningar som använder den spelar det inbyggda ljudet i stället.",
+    "status": {
+      "trimmed": "Tillagd. Bara de första 30 sekunderna behölls.",
+      "failed": "Filen kunde inte läsas som ljud.",
+      "tooLarge": "Filen är för stor. Gränsen är 60 MB."
+    }
+  },
+  "theremin": {
+    "noVolumeHand": {
+      "full": "full volym",
+      "hold": "behåll senaste volymen",
+      "silent": "tystnad"
+    }
+  },
+  "tuning": {
+    "scale": {
+      "chromatic": "kromatisk",
+      "major": "dur",
+      "minor": "moll",
+      "harmonicMinor": "harmonisk moll",
+      "pentatonicMajor": "durpentatonisk",
+      "pentatonicMinor": "mollpentatonisk",
+      "blues": "blues",
+      "wholeTone": "heltonsskala"
+    }
+  },
+  "gestures": {
+    "hint": "Välj vad varje gest styr medan du spelar.",
+    "target": {
+      "none": "inget",
+      "filter": "ljusstyrka",
+      "vibrato": "vibrato",
+      "grainPosition": "kornens position",
+      "grainSize": "kornens storlek",
+      "grainMix": "kornens nivå",
+      "irMix": "impulsens mix",
+      "reverbMix": "efterklangens mix"
+    }
+  },
+  "keys": {
+    "hint": "På ett datortangentbord är A till Ö de vita tangenterna och raden ovanför har de svarta. Z och X byter oktav.",
+    "screenAria": "Pianotangenter"
+  },
+  "tone": {
+    "wave": {
+      "theremin": "theremin",
+      "sine": "sinus",
+      "triangle": "triangel",
+      "sawtooth": "sågtand",
+      "square": "fyrkant"
+    }
+  },
+  "equalizer": {
+    "flat": "Nollställ",
+    "curveAria": "Frekvenskurva"
+  },
+  "impulse": {
+    "hint": "Ljudet spelas genom en impuls, som om den vore ett rum. Bygg en av brus eller använd valfri ljudfil.",
+    "source": {
+      "noise": "brus",
+      "sample": "ljudfil"
+    },
+    "noise": {
+      "white": "vitt",
+      "pink": "rosa",
+      "brown": "brunt"
+    }
+  },
+  "appBanner": {
+    "title": "Thereminen finns också som Android-app",
+    "open": "ÖPPNA",
+    "getOnPlay": "GOOGLE PLAY"
+  },
+  "dial": {
+    "cameraFacing": "KAMERA",
+    "cameraDim": "BILDENS LJUSSTYRKA",
+    "cameraFov": "KAMERANS BILDVINKEL",
+    "handSmoothing": "UTJÄMNING",
+    "handsVisible": "VISA HÄNDER",
+    "tuningLow": "LÄGSTA TON",
+    "tuningHigh": "HÖGSTA TON",
+    "tuningScale": "SKALA",
+    "tuningRoot": "GRUNDTON",
+    "tuningCorrection": "TONKORRIGERING",
+    "tuningGlide": "GLID",
+    "masterVolume": "VOLYM",
+    "pitchReach": "TONFÄLT",
+    "volumeReach": "VOLYMFÄLT",
+    "noVolumeHand": "UTAN VOLYMHAND",
+    "pinchToPlay": "NYP FÖR ATT SPELA",
+    "leftHanded": "VÄNSTERHÄNT",
+    "depthInfluence": "DJUP",
+    "instrumentX": "SIDLED",
+    "instrumentY": "HÖJD",
+    "instrumentDistance": "AVSTÅND",
+    "instrumentSize": "STORLEK",
+    "noteGuide": "TONMARKERINGAR",
+    "instrumentVisible": "VISA INSTRUMENT",
+    "pinchPitchHand": "NYP, TONHAND",
+    "pinchVolumeHand": "NYP, VOLYMHAND",
+    "tiltPitchHand": "LUTA, TONHAND",
+    "gestureAmount": "MÄNGD",
+    "keysLevel": "TANGENTERNAS NIVÅ",
+    "keysBase": "LÄGSTA TANGENT",
+    "keysAttack": "ANSATS",
+    "keysRelease": "UTKLINGNING",
+    "toneLevel": "TONENS NIVÅ",
+    "toneWave": "VÅGFORM",
+    "toneBrightness": "LJUSSTYRKA",
+    "toneResonance": "RESONANS",
+    "toneDrive": "DIST",
+    "toneDetune": "SNEDSTÄMNING",
+    "toneSub": "SUBOKTAV",
+    "vibratoDepth": "VIBRATODJUP",
+    "vibratoRate": "VIBRATOTAKT",
+    "grainLevel": "KORNENS NIVÅ",
+    "grainSample": "LJUDFIL",
+    "grainSize": "KORNSTORLEK",
+    "grainDensity": "TÄTHET",
+    "grainPosition": "POSITION",
+    "grainDrift": "DRIFT",
+    "grainSpray": "SPRIDNING",
+    "grainScatter": "TONSPRIDNING",
+    "grainSpread": "STEREOBREDD",
+    "grainReverse": "BAKLÄNGES KORN",
+    "grainFollow": "FÖLJ TONEN",
+    "eqLowCut": "LÅGSKÄRNING",
+    "eqLow": "100 HZ",
+    "eqLowMid": "350 HZ",
+    "eqMid": "1 KHZ",
+    "eqHighMid": "3,5 KHZ",
+    "eqHigh": "9 KHZ",
+    "irMix": "IMPULSENS MIX",
+    "irSource": "KÄLLA",
+    "irSample": "IMPULSLJUD",
+    "irNoise": "BRUS",
+    "irLength": "LÄNGD",
+    "irDecay": "AVKLINGNING",
+    "irDamping": "DISKANTDÄMPNING",
+    "irPreDelay": "FÖRDRÖJNING",
+    "irReverse": "BAKLÄNGES",
+    "reverbMix": "EFTERKLANGENS MIX",
+    "reverbTime": "TID",
+    "reverbSize": "RUMMETS STORLEK",
+    "reverbDamping": "RUMMETS DÄMPNING",
+    "reverbPreDelay": "RUMMETS FÖRDRÖJNING",
+    "recordVideo": "SPELA IN FILM",
+    "replayTakeSound": "SPELA UPP MED TAGNINGENS LJUD",
+    "liveUpdate": {
+      "title": "APPUPPDATERINGAR",
+      "intro": "Appen hämtar nya versioner av sig själv från {{host}}, så de flesta uppdateringar kommer utan Play Butik.",
+      "running": {
+        "label": "VERSION SOM KÖRS",
+        "installed": "Från installationen, byggd {{built}} ({{version}})",
+        "downloaded": "Nedladdad, byggd {{built}} ({{version}})",
+        "trial": "startar"
+      },
+      "pending": "En nyare version är nedladdad (byggd {{built}}, {{version}}) och väntar på att tas i bruk.",
+      "updateNow": "UPPDATERA NU",
+      "switchNow": "BYT TILL NY VERSION",
+      "updating": "UPPDATERAR…",
+      "restarting": "STARTAR OM…",
+      "progress": {
+        "checking": "Letar efter ny version…",
+        "downloadingBytes": "Laddar ner {{done}} av {{total}}",
+        "downloadingFiles": "Förbereder fil {{done}} av {{total}}",
+        "finishing": "Gör klart…",
+        "automatic": "(automatisk koll)"
+      },
+      "status": {
+        "applying": "Byter till den nya versionen…",
+        "upToDate": "Du har den senaste versionen.",
+        "busy": "En annan uppdateringskoll pågår. Försök igen om en stund.",
+        "needsApk": "Den senaste versionen kräver en nyare app från Play Butik.",
+        "failedVersion": "Den senaste versionen startade inte på den här enheten, så appen stannar på den som fungerar.",
+        "error": "Kunde inte uppdatera: {{message}}",
+        "lastOk": "Senast kollat {{time}}: senaste versionen.",
+        "lastError": "Kollen {{time}} misslyckades: {{message}}",
+        "lastSkipped": "Senast kollat {{time}}: den senaste versionen kan inte användas av den här installationen."
+      },
+      "autoCheck": "KOLLA AUTOMATISKT",
+      "autoApply": "BYT TILL NY VERSION",
+      "apply": {
+        "launch": "nästa start",
+        "background": "när du kommer tillbaka",
+        "now": "direkt",
+        "launchHint": "En nedladdad version används nästa gång appen startar från början.",
+        "backgroundHint": "En nedladdad version används när du kommer tillbaka till appen efter minst en minut borta, eller direkt när du öppnar den. Aldrig medan du spelar.",
+        "nowHint": "En nedladdad version används så fort den är klar: appen laddas om, även medan du spelar."
+      },
+      "oldApk": "Den här installationen uppdaterar sig vid nästa start. Installera senaste appen från Play Butik för inställningarna för automatisk uppdatering.",
+      "reset": "TILLBAKA TILL INSTALLERAD VERSION"
+    }
+  },
+  "apps": {
+    "hands": {
+      "name": "KAMERA & HÄNDER",
+      "desc": "Ser händerna genom kameran, eller följer fingrarna på skärmen."
+    },
+    "gestures": {
+      "name": "GESTER",
+      "desc": "Ändra ljudet genom att nypa och luta händerna."
+    },
+    "theremin": {
+      "name": "THEREMIN",
+      "desc": "Själva instrumentet."
+    },
+    "tuning": {
+      "name": "STÄMNING",
+      "desc": "Omfång, skala, tonkorrigering och glid."
+    },
+    "keys": {
+      "name": "TANGENTER",
+      "desc": "Pianotangenter på skärmen och på datorns tangentbord."
+    },
+    "tone": {
+      "name": "TON",
+      "desc": "Den syntetiska rösten: vågform, filter, dist och vibrato."
+    },
+    "grains": {
+      "name": "KORN",
+      "desc": "Spelar en ljudfil som ett moln av små bitar."
+    },
+    "samples": {
+      "name": "LJUDFILER",
+      "desc": "Dina egna ljud, till kornen och impulssvaret."
+    },
+    "equalizer": {
+      "name": "EQUALIZER",
+      "desc": "Lågskärning och fem band."
+    },
+    "impulse-response": {
+      "name": "IMPULSSVAR",
+      "desc": "Spelar ljudet genom brus eller en ljudfil."
+    },
+    "reverb": {
+      "name": "EFTERKLANG",
+      "desc": "Ett rum runt ljudet."
+    },
+    "recorder": {
+      "name": "INSPELNING",
+      "desc": "Spelar in och upp rörelser, tangenter, ljud och film."
+    },
+    "live-update": {
+      "name": "UPPDATERING",
+      "desc": "Android-appen: hämtar nya versioner från webbplatsen."
+    }
+  }
+}

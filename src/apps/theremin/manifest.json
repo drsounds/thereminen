@@ -1,0 +1,17 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "theremin",
+  "name": "THEREMIN",
+  "title": "Theremin",
+  "version": "1.0.0",
+  "description": "The virtual instrument: turns the hands' distance to its antennas into pitch and volume, and draws it.",
+  "kind": "scene-fx",
+  "settingsGroup": "instrument",
+  "defaultEnabled": true,
+  "dependencies": {
+    "hands": "^1.0.0",
+    "tuning": "^1.0.0"
+  },
+  "order": -50,
+  "switchable": false
+}

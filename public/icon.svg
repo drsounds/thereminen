@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1038" />
+      <stop offset=".6" stop-color="#5a2a6b" />
+      <stop offset="1" stop-color="#c2475f" />
+    </linearGradient>
+  </defs>
+  <rect id="bg" width="512" height="512" fill="url(#sky)" />
+  <g id="fg" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#ff9a5c" stroke-width="10">
+      <path d="M296 176a52 52 0 0 0 0 84" opacity=".95" />
+      <path d="M268 150a86 86 0 0 0 0 136" opacity=".6" />
+      <path d="M240 126a120 120 0 0 0 0 184" opacity=".3" />
+    </g>
+    <path d="M334 326V136" stroke="#fff4e8" stroke-width="16" />
+    <path d="M182 344h-22" stroke="#cbbcff" stroke-width="14" />
+    <ellipse cx="136" cy="344" rx="30" ry="15" stroke="#cbbcff" stroke-width="14" />
+    <rect x="180" y="322" width="176" height="56" rx="10" fill="#8a4a28" stroke="#fff4e8" stroke-width="10" />
+    <g fill="#ffd9a0"><circle cx="222" cy="350" r="8" /><circle cx="256" cy="350" r="8" /><circle cx="290" cy="350" r="8" /></g>
+  </g>
+</svg>

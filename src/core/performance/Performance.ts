@@ -1,0 +1,43 @@
+import type { Hand, InstrumentPose, ModTarget } from "./types";
+
+/**
+ * What is being played right now. The theremin app writes pitch and loudness, gestures write the
+ * modulations, and the sound sources and the display read them. One instance lives as long as the
+ * studio.
+ */
+export class Performance {
+  /** The hands in the scene, live or from a take. Replaced (never mutated) on new tracking data. */
+  hands: Hand[] = [];
+  /** Goes up every time `hands` is replaced. */
+  handsVersion = 0;
+  /** Pitch of the theremin voice, glide included. */
+  hz = 220;
+  /** Loudness of the theremin voice, 0..1. */
+  gain = 0;
+  instrument: InstrumentPose = { x: 0, y: 0, z: -0.5, scale: 1, flipped: false };
+  /** True while a take is playing instead of the live hands. */
+  playback = false;
+  private readonly mods = new Map<ModTarget, number>();
+
+  setHands(hands: Hand[]) {
+    this.hands = hands;
+    this.handsVersion++;
+  }
+
+  hand(role: Hand["role"]): Hand | undefined {
+    return this.hands.find((h) => h.role === role);
+  }
+
+  clearMods() {
+    this.mods.clear();
+  }
+
+  setMod(target: ModTarget, amount: number) {
+    if (target !== "none") this.mods.set(target, Math.max(0, Math.min(1, amount)));
+  }
+
+  /** How far a gesture pushes `target`, 0..1; undefined when no gesture is assigned to it. */
+  mod(target: ModTarget): number | undefined {
+    return this.mods.get(target);
+  }
+}

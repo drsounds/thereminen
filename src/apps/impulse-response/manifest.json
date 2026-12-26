@@ -1,0 +1,15 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "impulse-response",
+  "name": "IMPULSSVAR",
+  "title": "Impulse response",
+  "version": "1.0.0",
+  "description": "Convolution with shaped noise or any sample.",
+  "kind": "effect",
+  "settingsGroup": "impulse",
+  "defaultEnabled": true,
+  "dependencies": {
+    "samples": "^1.0.0"
+  },
+  "order": 20
+}

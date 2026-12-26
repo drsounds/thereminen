@@ -1,0 +1,12 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "keys",
+  "name": "TANGENTER",
+  "title": "Keys",
+  "version": "1.0.0",
+  "description": "Piano keys on screen and on the computer keyboard, played with the same sound.",
+  "kind": "input",
+  "settingsGroup": "keys",
+  "defaultEnabled": true,
+  "dependencies": {}
+}

@@ -1,0 +1,283 @@
+import * as THREE from "three";
+import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
+import type { Hand, HandRole, Vec3 } from "@/core/performance/types";
+import { Camera, CameraError, type CameraProblem } from "./Camera";
+import { HandSmoother } from "./HandSmoother";
+import { HandTracker } from "./HandTracker";
+import { HandsMesh } from "./HandsMesh";
+import { assignRoles, coverFov, pinchOf, placeHand, pointerHand } from "./handSpace";
+import type { HandsSettings } from "./settings";
+
+export type CameraStatus =
+  | { state: "off" }
+  | { state: "starting" }
+  /** `tracking` is false while the hand model is still loading, or when it couldn't load. */
+  | { state: "on"; tracking: boolean; trackerFailed: boolean }
+  | { state: "error"; problem: CameraProblem };
+
+/** Keeps playing through this many seconds of lost tracking (a blurred frame or two). */
+const HOLD_SECONDS = 0.15;
+/** Without a camera the scene is framed as if there was a widescreen one. */
+const VIRTUAL_VIDEO = { width: 1280, height: 720 };
+
+/**
+ * The camera picture behind the scene and the hands in it: opens the camera, runs the hand model
+ * on every new picture, and places the hands in 3D. Touch and mouse work as stand-in hands.
+ */
+export class HandsRuntime implements AppRuntime<HandsSettings> {
+  status: CameraStatus = { state: "off" };
+  private readonly listeners = new Set<() => void>();
+  private readonly mesh = new HandsMesh();
+  private readonly smoothers = { pitch: new HandSmoother(), volume: new HandSmoother() };
+  private readonly pointers = new Map<number, { x: number; y: number }>();
+  private readonly ray = new THREE.Vector3();
+  private camera: Camera | null = null;
+  private openedFacing: HandsSettings["cameraFacing"] | null = null;
+  private texture: THREE.VideoTexture | null = null;
+  private readonly backdrop = backdropTexture();
+  private tracker: HandTracker | null = null;
+  private trackerLoad: Promise<void> | null = null;
+  private lastVideoTime = -1;
+  private lastSeen = -Infinity;
+  private single: HandRole | null = null;
+  private drawnVersion = -1;
+  private pointersWereDown = false;
+  /** Bumped by every open/close, so a slow getUserMedia can tell it is no longer wanted. */
+  private session = 0;
+  private disposed = false;
+
+  constructor(private readonly ctx: SceneAppContext) {
+    ctx.scene.add(this.mesh.group);
+    ctx.scene.background = this.backdrop;
+    ctx.canvas.addEventListener("pointerdown", this.onPointer);
+    ctx.canvas.addEventListener("pointermove", this.onPointer);
+    window.addEventListener("pointerup", this.onPointerEnd);
+    window.addEventListener("pointercancel", this.onPointerEnd);
+  }
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  async openCamera(facing: HandsSettings["cameraFacing"]) {
+    this.closeCamera();
+    const session = this.session;
+    this.openedFacing = facing;
+    this.setStatus({ state: "starting" });
+    let camera: Camera;
+    try {
+      camera = await Camera.open(facing);
+    } catch (e) {
+      if (session !== this.session) return;
+      console.error(e);
+      const problem = e instanceof CameraError ? e.problem : "failed";
+      this.setStatus({ state: "error", problem });
+      return;
+    }
+    if (session !== this.session) return camera.close();
+    this.camera = camera;
+    this.lastVideoTime = -1;
+    this.texture = new THREE.VideoTexture(camera.video);
+    this.texture.colorSpace = THREE.SRGBColorSpace;
+    this.ctx.scene.background = this.texture;
+    this.setCameraOn(false);
+    this.trackerLoad ??= HandTracker.create().then(
+      (t) => {
+        if (this.disposed) return t.dispose();
+        this.tracker = t;
+      },
+      (e) => {
+        this.trackerLoad = null;
+        console.error("[hands] the hand model could not load", e);
+      },
+    );
+    await this.trackerLoad;
+    if (session === this.session) this.setCameraOn(!this.tracker);
+  }
+
+  closeCamera() {
+    this.session++;
+    this.openedFacing = null;
+    this.camera?.close();
+    this.camera = null;
+    this.texture?.dispose();
+    this.texture = null;
+    this.ctx.scene.background = this.backdrop;
+    this.ctx.scene.backgroundIntensity = 1;
+    this.dropHands();
+    this.setStatus({ state: "off" });
+  }
+
+  frame(frame: FrameContext, s: Readonly<HandsSettings>) {
+    const { camera } = this;
+    if (camera && !camera.live) {
+      this.closeCamera();
+      this.setStatus({ state: "error", problem: "busy" });
+    } else if (this.openedFacing && this.openedFacing !== s.cameraFacing) {
+      if (this.status.state !== "starting") void this.openCamera(s.cameraFacing);
+    }
+    this.frameView(frame.camera, s);
+    if (!frame.performance.playback) this.readHands(frame, s);
+    this.mesh.group.visible = s.handsVisible;
+    if (this.drawnVersion !== frame.performance.handsVersion) {
+      this.drawnVersion = frame.performance.handsVersion;
+      this.mesh.update(frame.performance.hands);
+    }
+  }
+
+  dispose() {
+    this.disposed = true;
+    this.closeCamera();
+    this.ctx.canvas.removeEventListener("pointerdown", this.onPointer);
+    this.ctx.canvas.removeEventListener("pointermove", this.onPointer);
+    window.removeEventListener("pointerup", this.onPointerEnd);
+    window.removeEventListener("pointercancel", this.onPointerEnd);
+    this.ctx.scene.remove(this.mesh.group);
+    this.mesh.dispose();
+    this.backdrop.dispose();
+    this.tracker?.dispose();
+    this.tracker = null;
+  }
+
+  private setCameraOn(trackerFailed: boolean) {
+    this.setStatus({ state: "on", tracking: !!this.tracker, trackerFailed });
+  }
+
+  private setStatus(status: CameraStatus) {
+    this.status = status;
+    for (const l of [...this.listeners]) l();
+  }
+
+  /** Lines the 3D camera up with the picture and crops the picture to cover the view. */
+  private frameView(view: THREE.PerspectiveCamera, s: Readonly<HandsSettings>) {
+    const { clientWidth: width, clientHeight: height } = this.ctx.canvas;
+    if (!width || !height) return;
+    const video = this.camera?.video;
+    const source = video?.videoWidth
+      ? { width: video.videoWidth, height: video.videoHeight }
+      : height > width
+        ? { width: VIRTUAL_VIDEO.height, height: VIRTUAL_VIDEO.width }
+        : VIRTUAL_VIDEO;
+    const fov = coverFov(source, { width, height }, s.cameraFov);
+    const aspect = width / height;
+    if (Math.abs(view.fov - fov) > 0.01 || Math.abs(view.aspect - aspect) > 0.001) {
+      view.fov = fov;
+      view.aspect = aspect;
+      view.updateProjectionMatrix();
+    }
+    if (this.texture && this.camera) {
+      const videoAspect = source.width / source.height;
+      const rx = Math.min(1, aspect / videoAspect);
+      const ry = Math.min(1, videoAspect / aspect);
+      const flip = this.camera.mirrored ? -1 : 1;
+      this.texture.repeat.set(rx * flip, ry);
+      this.texture.offset.set(0.5 - (rx * flip) / 2, 0.5 - ry / 2);
+      this.ctx.scene.backgroundIntensity = s.cameraDim / 100;
+    }
+  }
+
+  private readHands(frame: FrameContext, s: Readonly<HandsSettings>) {
+    if (this.pointers.size > 0) {
+      this.pointersWereDown = true;
+      this.setHands(this.pointerHands(frame), frame);
+      return;
+    }
+    if (this.pointersWereDown) {
+      this.pointersWereDown = false;
+      this.dropHands();
+    }
+    const video = this.camera?.video;
+    if (!video || !this.tracker || video.readyState < 2) return;
+    if (video.currentTime === this.lastVideoTime) return;
+    this.lastVideoTime = video.currentTime;
+
+    const size = { width: video.videoWidth, height: video.videoHeight };
+    const result = this.tracker.detect(video);
+    const placed: Vec3[][] = [];
+    result.landmarks.forEach((image, i) => {
+      const p = placeHand(
+        image,
+        result.worldLandmarks[i],
+        size,
+        s.cameraFov,
+        this.camera!.mirrored,
+      );
+      if (p) placed.push(p);
+    });
+    if (placed.length === 0) {
+      if (frame.performance.hands.length && frame.time - this.lastSeen > HOLD_SECONDS)
+        this.dropHands();
+      return;
+    }
+    this.lastSeen = frame.time;
+    this.setHands(placed, frame, s.handSmoothing / 100);
+  }
+
+  private setHands(placed: Vec3[][], frame: FrameContext, smoothing = 0) {
+    const roles = assignRoles(placed, frame.performance.instrument, this.single);
+    this.single = roles.length === 1 ? roles[0] : null;
+    const hands: Hand[] = placed.slice(0, 2).map((raw, i) => {
+      const role = roles[i];
+      const points = this.smoothers[role].apply(raw, smoothing, frame.time);
+      return { role, points, pinch: pinchOf(points) };
+    });
+    frame.performance.setHands(hands);
+  }
+
+  private dropHands() {
+    this.smoothers.pitch.reset();
+    this.smoothers.volume.reset();
+    this.single = null;
+    if (!this.ctx.performance.playback && this.ctx.performance.hands.length)
+      this.ctx.performance.setHands([]);
+  }
+
+  /** Fingers or mouse on the glass, projected onto the plane the instrument stands in. */
+  private pointerHands(frame: FrameContext): Vec3[][] {
+    const { instrument } = frame.performance;
+    const rect = this.ctx.canvas.getBoundingClientRect();
+    return [...this.pointers.values()].slice(0, 2).map((p) => {
+      this.ray
+        .set(
+          ((p.x - rect.left) / rect.width) * 2 - 1,
+          1 - ((p.y - rect.top) / rect.height) * 2,
+          0.5,
+        )
+        .unproject(frame.camera);
+      this.ray.multiplyScalar(instrument.z / this.ray.z);
+      return pointerHand(this.ray, instrument.scale, instrument.flipped);
+    });
+  }
+
+  private readonly onPointer = (e: PointerEvent) => {
+    if (e.type === "pointerdown") {
+      if (e.button !== 0) return;
+    } else if (!this.pointers.has(e.pointerId)) return;
+    this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  };
+
+  private readonly onPointerEnd = (e: PointerEvent) => {
+    this.pointers.delete(e.pointerId);
+  };
+}
+
+/** Dusk colors behind the instrument while there is no camera picture. */
+function backdropTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 4;
+  canvas.height = 256;
+  const c = canvas.getContext("2d")!;
+  const sky = c.createLinearGradient(0, 0, 0, 256);
+  sky.addColorStop(0, "#120b24");
+  sky.addColorStop(0.55, "#33194d");
+  sky.addColorStop(0.8, "#6b2c50");
+  sky.addColorStop(1, "#1a0e1f");
+  c.fillStyle = sky;
+  c.fillRect(0, 0, 4, 256);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}

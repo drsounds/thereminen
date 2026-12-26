@@ -1,0 +1,289 @@
+name: Capacitor Android build
+
+on:
+  # Every merge to main that touches the web app or the Android build
+  # builds the debug APK and, when signing and Play secrets are set, also
+  # builds the signed release AAB and publishes it to Play Console, with no
+  # manual run needed. Repository variables (Settings > Secrets and variables
+  # > Actions > Variables) tune the automatic publish:
+  #   ANDROID_AUTO_PUBLISH          set to "false" to build only the debug APK
+  #   ANDROID_AUTO_PUBLISH_TRACK    internal (default), alpha, beta, production
+  push:
+    branches: [main]
+    paths:
+      - ".env.production"
+      - ".github/workflows/build-capacitor-web-bundle.yml"
+      - ".github/workflows/capacitor-android-build.yml"
+      - "android/**"
+      - "bun.lock"
+      - "bunfig.toml"
+      - "capacitor.config.ts"
+      - "package.json"
+      - "public/**"
+      - "scripts/**"
+      - "src/**"
+      - "tsconfig.json"
+      - "vite.config.ts"
+  # Manual runs still work, e.g. to publish to another track.
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Play Store track to submit to (only used when GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is set)"
+        required: false
+        default: internal
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+
+# Merges close together must not publish to Play Console at the same time
+# (two edits on one app conflict). Runs queue instead of overlapping; a newer
+# queued run replaces an older one that hasn't started, so the latest main
+# is what gets published.
+concurrency:
+  group: capacitor-android-${{ github.ref }}
+  cancel-in-progress: false
+
+# The web bundling itself (`build:capacitor` + `cap sync android`) runs
+# once, in the `web-bundle` job (build-capacitor-web-bundle.yml, shared
+# with publish-capacitor-web-bundle.yml), which uploads
+# android/app/src/main/assets as this run's `capacitor-web-bundle` build
+# artifact. The Gradle jobs below just download and extract it, so every
+# APK/AAB is built from the web app at this exact commit. They still run a
+# plain `bun install` (no build) since Gradle itself needs
+# node_modules/@capacitor/android present — see the "Install dependencies"
+# step's own comment. Sequential jobs (rather than one long one) so
+# "Re-run failed jobs" resumes from whichever step actually failed instead
+# of redoing the earlier work too.
+jobs:
+  web-bundle:
+    name: Web bundle
+    uses: ./.github/workflows/build-capacitor-web-bundle.yml
+
+  debug-apk:
+    name: Build debug APK
+    needs: web-bundle
+    runs-on: ubuntu-latest
+    outputs:
+      has-signing: ${{ steps.flags.outputs.has-signing }}
+      has-play-submit: ${{ steps.flags.outputs.has-play-submit }}
+    # A WebView shell around the already-built web app: no NDK/CMake compile
+    # and no per-ABI native binaries.
+    steps:
+      # secrets.* can't be read directly in a job/step `if:` — computing
+      # these once here as job outputs is the documented workaround, and
+      # lets the later jobs gate on them via `needs.debug-apk.outputs`.
+      - name: Compute signing/submit flags
+        id: flags
+        env:
+          HAS_ANDROID_SIGNING: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 != '' }}
+          HAS_PLAY_SUBMIT: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 != '' && secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        run: |
+          echo "has-signing=$HAS_ANDROID_SIGNING" >> "$GITHUB_OUTPUT"
+          echo "has-play-submit=$HAS_PLAY_SUBMIT" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download web bundle artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.web-bundle.outputs.artifact-name }}
+          path: ${{ runner.temp }}/web-bundle
+
+      - name: Extract web bundle
+        run: |
+          mkdir -p android/app/src/main/assets
+          tar xzf "$RUNNER_TEMP/web-bundle/capacitor-android-assets.tar.gz" -C android/app/src/main/assets
+
+      # Fast package installation (no build), and Gradle genuinely
+      # needs it: android/capacitor.settings.gradle points the
+      # `:capacitor-android` project at ../node_modules/@capacitor/android/
+      # capacitor directly (Capacitor's real Android library source, not
+      # something `cap sync` generates) — skip this and Gradle fails with
+      # "Could not resolve project :capacitor-android".
+      #
+      # bun, not npm: bun.lock is the lockfile kept in sync with
+      # package.json — package-lock.json was dropped (and had drifted, e.g.
+      # @lovable.dev/vite-tanstack-config 2.13.1 vs 2.23.1), so `npm ci`
+      # fails before Gradle ever runs.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # JDK 21, not 17: @capacitor/android's build.gradle sets
+      # sourceCompatibility/targetCompatibility to JavaVersion.VERSION_21,
+      # and javac can't target a release newer than the JDK compiling it
+      # ("error: invalid source release: 21" under JDK 17, confirmed by
+      # hitting exactly that failure once Gradle got this far).
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # No explicit SDK setup step: android-actions/setup-android@v3 fails
+      # here (its sdkmanager step tries to install the long-removed legacy
+      # "tools" package — "Warning: Failed to find package 'tools'", exit
+      # code 1 — a known issue with that action, unrelated to this repo).
+      # ubuntu-latest already ships a working Android SDK preinstalled
+      # (ANDROID_HOME/ANDROID_SDK_ROOT set, licenses pre-accepted), which is
+      # all a WebView-only Gradle project like this one needs — AGP
+      # resolves/downloads whatever specific platform or build-tools
+      # version it's missing on its own.
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      # Push builds always upload the debug APK for verification (alongside
+      # the release AAB when signing is set). Manual runs with signing
+      # configured upload only the release AAB.
+      - name: Upload debug APK
+        if: github.event_name == 'push' || steps.flags.outputs.has-signing != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: thereminen-capacitor-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3
+
+  release-aab:
+    name: Build & publish signed release AAB
+    needs: [web-bundle, debug-apk]
+    # Manual runs, and pushes to main unless ANDROID_AUTO_PUBLISH is "false".
+    if: needs.debug-apk.outputs.has-signing == 'true' && (github.event_name == 'workflow_dispatch' || vars.ANDROID_AUTO_PUBLISH != 'false')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download web bundle artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.web-bundle.outputs.artifact-name }}
+          path: ${{ runner.temp }}/web-bundle
+
+      - name: Extract web bundle
+        run: |
+          mkdir -p android/app/src/main/assets
+          tar xzf "$RUNNER_TEMP/web-bundle/capacitor-android-assets.tar.gz" -C android/app/src/main/assets
+
+      # Fast package installation (no build), and Gradle genuinely
+      # needs it: android/capacitor.settings.gradle points the
+      # `:capacitor-android` project at ../node_modules/@capacitor/android/
+      # capacitor directly (Capacitor's real Android library source, not
+      # something `cap sync` generates) — skip this and Gradle fails with
+      # "Could not resolve project :capacitor-android".
+      #
+      # bun, not npm: bun.lock is the lockfile kept in sync with
+      # package.json — package-lock.json was dropped (and had drifted, e.g.
+      # @lovable.dev/vite-tanstack-config 2.13.1 vs 2.23.1), so `npm ci`
+      # fails before Gradle ever runs.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # JDK 21, not 17: @capacitor/android's build.gradle sets
+      # sourceCompatibility/targetCompatibility to JavaVersion.VERSION_21,
+      # and javac can't target a release newer than the JDK compiling it
+      # ("error: invalid source release: 21" under JDK 17, confirmed by
+      # hitting exactly that failure once Gradle got this far).
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # No explicit SDK setup step: android-actions/setup-android@v3 fails
+      # here (its sdkmanager step tries to install the long-removed legacy
+      # "tools" package — "Warning: Failed to find package 'tools'", exit
+      # code 1 — a known issue with that action, unrelated to this repo).
+      # ubuntu-latest already ships a working Android SDK preinstalled
+      # (ANDROID_HOME/ANDROID_SDK_ROOT set, licenses pre-accepted), which is
+      # all a WebView-only Gradle project like this one needs — AGP
+      # resolves/downloads whatever specific platform or build-tools
+      # version it's missing on its own.
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Decode upload keystore
+        run: |
+          echo "${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          echo "ANDROID_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed release AAB
+        working-directory: android
+        env:
+          ANDROID_UPLOAD_STORE_FILE: ${{ env.ANDROID_UPLOAD_STORE_FILE }}
+          ANDROID_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease
+
+      - name: Upload release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: thereminen-capacitor-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 3
+
+      - name: Publish signed release AAB as a GitHub Release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: capacitor-android-build-${{ github.run_number }}
+          name: Capacitor Android build ${{ github.run_number }}
+          draft: true
+          files: android/app/build/outputs/bundle/release/app-release.aab
+
+  play-submit:
+    name: Submit to Play Console
+    needs: [debug-apk, release-aab]
+    if: needs.debug-apk.outputs.has-play-submit == 'true' && (github.event_name == 'workflow_dispatch' || vars.ANDROID_AUTO_PUBLISH != 'false')
+    runs-on: ubuntu-latest
+    # The Play Console app must exist and its first AAB be uploaded by hand
+    # before this can submit: the Play API can't create an app. See
+    # CAPACITOR_APP.md.
+    steps:
+      - name: Download release AAB
+        uses: actions/download-artifact@v4
+        with:
+          name: thereminen-capacitor-release-aab
+          path: android/app/build/outputs/bundle/release
+
+      # Play sometimes rejects the edit commit with "Some of the Android App
+      # Bundle uploads are not completed yet" when it is still processing a
+      # large AAB right after the upload (hit on run 43863836620: the upload
+      # succeeded, the commit failed). The uncommitted edit is discarded, so
+      # waiting and submitting again with the same AAB is safe.
+      - name: Submit to Play Console
+        id: submit
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: se.thereminen.app
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: ${{ github.event.inputs.track || vars.ANDROID_AUTO_PUBLISH_TRACK || 'internal' }}
+
+      - name: Wait for Play to finish processing
+        if: steps.submit.outcome == 'failure'
+        run: sleep 120
+
+      - name: Submit to Play Console (retry)
+        if: steps.submit.outcome == 'failure'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: se.thereminen.app
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: ${{ github.event.inputs.track || vars.ANDROID_AUTO_PUBLISH_TRACK || 'internal' }}

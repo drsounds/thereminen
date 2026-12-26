@@ -1,0 +1,54 @@
+/** Which antenna a hand plays: pitch (the upright rod) or volume (the loop). */
+export type HandRole = "pitch" | "volume";
+
+export type Vec3 = { x: number; y: number; z: number };
+
+/** Number of landmarks MediaPipe reports per hand. */
+export const HAND_POINTS = 21;
+
+/**
+ * One hand, placed in the scene: 21 points (MediaPipe's hand landmark order) in metres, camera at
+ * the origin looking down -z, x to the right as seen on screen (already mirrored for the selfie
+ * camera).
+ */
+export type Hand = {
+  role: HandRole;
+  points: Vec3[];
+  /** 0 (thumb and index finger apart) .. 1 (touching). */
+  pinch: number;
+};
+
+/** Where the instrument stands, and how big it is (1 = 0.42 m wide). */
+export type InstrumentPose = { x: number; y: number; z: number; scale: number; flipped: boolean };
+
+/** One moment of a take's movements. */
+export type MovementFrame = {
+  /** Milliseconds from the start of the take. */
+  t: number;
+  hands: Hand[];
+  /** What the theremin played: pitch in Hz and loudness 0..1. */
+  hz: number;
+  gain: number;
+};
+
+/** Feeds a recorded performance to the studio in place of the live hands. */
+export interface PlaybackSource {
+  instrument: InstrumentPose;
+  /** Settings to play with, or null to use the user's own. */
+  settings(): Record<string, unknown> | null;
+  /** The current moment; null when there is none (before the first frame). */
+  now(): MovementFrame | null;
+}
+
+/** What gestures can steer. */
+export const MOD_TARGETS = [
+  "none",
+  "filter",
+  "vibrato",
+  "grainPosition",
+  "grainSize",
+  "grainMix",
+  "irMix",
+  "reverbMix",
+] as const;
+export type ModTarget = (typeof MOD_TARGETS)[number];

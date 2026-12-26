@@ -1,0 +1,13 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "recorder",
+  "name": "INSPELNING",
+  "title": "Recorder",
+  "version": "1.0.0",
+  "description": "Records and replays movements, keys, turned dials, sound and film.",
+  "kind": "feature",
+  "settingsGroup": "takes",
+  "defaultEnabled": true,
+  "dependencies": {},
+  "order": 100
+}

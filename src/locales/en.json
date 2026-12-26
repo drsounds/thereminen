@@ -1,0 +1,484 @@
+{
+  "common": {
+    "on": "on",
+    "off": "off",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "decreaseAria": "Decrease {{label}}",
+    "increaseAria": "Increase {{label}}",
+    "typeToOverride": "Tap the value to type one",
+    "typedOutOfRange": "Typed value, outside the slider's range"
+  },
+  "splash": {
+    "tagline": "Play a theremin in the air. Your hands are the instrument, your camera sees them.",
+    "start": "Play with camera",
+    "startWithoutCamera": "Play by touch",
+    "privacy": "The camera picture is analysed on this device only. It is never uploaded.",
+    "failed": "3D graphics or sound couldn't start in this browser."
+  },
+  "hud": {
+    "settings": "Settings",
+    "closeSettings": "Close settings",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "flipCamera": "Switch camera",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "showKeys": "Show keys",
+    "hideKeys": "Hide keys",
+    "record": "Record a take",
+    "stop": "Stop",
+    "rec": "REC",
+    "howToHands": "Hold both hands up to the camera. Move one towards the rod for a higher note, and lower the other to the loop for a softer one.",
+    "howToTouch": "Press and drag near the rod to play. Closer is higher. Use a second finger over the loop for volume."
+  },
+  "camera": {
+    "turnOn": "Turn camera on",
+    "turnOff": "Turn camera off",
+    "starting": "Starting the camera…",
+    "loadingModel": "Loading hand tracking…",
+    "trackerFailed": "Hand tracking couldn't load. You can still play by touch.",
+    "facing": {
+      "user": "front (selfie)",
+      "environment": "back"
+    },
+    "privacy": "Hands are tracked on this device. The picture is never uploaded, and only saved if you record film.",
+    "error": {
+      "denied": "No access to the camera. Allow it in the browser's or phone's settings, then turn the camera on. You can also play by touch.",
+      "missing": "No camera was found. You can play by touch.",
+      "busy": "The camera is used by another app. Close it, then turn the camera on.",
+      "insecure": "The camera only works over https.",
+      "failed": "The camera couldn't start. You can play by touch."
+    }
+  },
+  "settings": {
+    "language": "LANGUAGE",
+    "build": "Build {{number}} ({{commit}}), {{date}}",
+    "backAriaLabel": "Back to all settings",
+    "tabsAriaLabel": "Settings groups",
+    "search": {
+      "placeholder": "Search settings",
+      "clear": "Clear search",
+      "noResults": "No settings match."
+    },
+    "layout": {
+      "toList": "Show as list",
+      "toTabs": "Show as tabs"
+    },
+    "categories": {
+      "play": "PLAY",
+      "sound": "SOUND",
+      "effects": "EFFECTS",
+      "system": "SYSTEM"
+    },
+    "apps": {
+      "hint": "Switch parts of the instrument on and off. A part that is off is silent and uses no power.",
+      "needs": "needs {{list}}"
+    },
+    "groups": {
+      "state": {
+        "label": "PRESETS",
+        "desc": "Save and load your settings"
+      },
+      "takes": {
+        "label": "RECORDINGS",
+        "desc": "Replay, export and import takes"
+      },
+      "hands": {
+        "label": "CAMERA & HANDS",
+        "desc": "Which camera, and how hands are tracked"
+      },
+      "instrument": {
+        "label": "INSTRUMENT",
+        "desc": "Volume, reach and placement"
+      },
+      "tuning": {
+        "label": "TUNING",
+        "desc": "Range, scale, correction and glide"
+      },
+      "gestures": {
+        "label": "GESTURES",
+        "desc": "Steer the sound by pinching and tilting"
+      },
+      "keys": {
+        "label": "KEYS",
+        "desc": "Piano keys on screen and keyboard"
+      },
+      "tone": {
+        "label": "TONE",
+        "desc": "Waveform, filter, drive and vibrato"
+      },
+      "grains": {
+        "label": "GRAINS",
+        "desc": "Play a sample as a cloud of grains"
+      },
+      "samples": {
+        "label": "SAMPLES",
+        "desc": "Upload your own short sounds"
+      },
+      "equalizer": {
+        "label": "EQUALIZER",
+        "desc": "Low cut and five bands"
+      },
+      "impulse": {
+        "label": "IMPULSE RESPONSE",
+        "desc": "Play through noise or any sample"
+      },
+      "reverb": {
+        "label": "REVERB",
+        "desc": "Room size, time and damping"
+      },
+      "appearance": {
+        "label": "APPEARANCE",
+        "desc": "Theme and colors"
+      },
+      "apps": {
+        "label": "APPS",
+        "desc": "Switch parts on and off"
+      },
+      "app": {
+        "label": "GENERAL",
+        "desc": "Language and app updates"
+      }
+    }
+  },
+  "appearance": {
+    "theme": "THEME",
+    "themes": {
+      "aqua": "Aqua",
+      "scifi": "Sci-fi",
+      "spa": "Spa",
+      "glass": "Liquid glass"
+    },
+    "scheme": "COLORS",
+    "schemes": {
+      "dark": "dark",
+      "light": "light"
+    },
+    "hue": "ACCENT HUE",
+    "blur": "BACKGROUND BLUR",
+    "glass": {
+      "blur": "BLUR",
+      "refraction": "REFRACTION",
+      "saturation": "SATURATION",
+      "tintHue": "TINT HUE",
+      "tintStrength": "TINT STRENGTH",
+      "opacity": "OPACITY",
+      "highlight": "HIGHLIGHT",
+      "radius": "CORNER RADIUS"
+    }
+  },
+  "presets": {
+    "namePlaceholder": "Name of the preset",
+    "unnamed": "Preset",
+    "empty": "No presets yet. Give the current settings a name and save them.",
+    "load": "Load",
+    "export": "Export",
+    "import": "Import preset",
+    "reset": "Reset all settings",
+    "failed": "That didn't work: {{message}}",
+    "ask": {
+      "load": {
+        "title": "Load this preset?",
+        "message": "It replaces the current settings.",
+        "confirm": "Load"
+      },
+      "delete": {
+        "title": "Delete this preset?",
+        "message": "It can't be undone.",
+        "confirm": "Delete"
+      },
+      "reset": {
+        "title": "Reset all settings?",
+        "message": "Presets, samples and recordings are kept.",
+        "confirm": "Reset"
+      }
+    }
+  },
+  "takes": {
+    "hint": "A take holds hand movements, keys, turned dials and the sound. Takes stop at {{minutes}} minutes and are kept on this device.",
+    "empty": "No takes yet. Press REC to make one.",
+    "import": "Import take (.json)",
+    "replay": "Replay",
+    "stop": "Stop",
+    "listen": "Listen",
+    "saveWav": "Save sound (WAV)",
+    "saveVideo": "Save film",
+    "saveMidi": "Save MIDI",
+    "saveJson": "Save movements (JSON)",
+    "rename": "Rename",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteMessage": "Sound, movements and film are deleted. It can't be undone.",
+    "failed": "That didn't work: {{message}}"
+  },
+  "recorderNotice": {
+    "saved": "Take saved. Find it under Settings, Recordings.",
+    "saveFailed": "The take couldn't be saved. The device may be out of space.",
+    "startFailed": "That couldn't be started.",
+    "noVideo": "This browser can't record film. Everything else is being recorded.",
+    "limit": "The take reached the time limit and was saved."
+  },
+  "samples": {
+    "builtin": {
+      "choir": "Choir (built in)",
+      "glass": "Glass (built in)"
+    },
+    "hint": "Short sounds work best. They are kept on this device and never uploaded to a server. The root note is guessed; adjust it if grains play out of tune.",
+    "empty": "No samples yet.",
+    "upload": "Upload a sound",
+    "reading": "Reading the file…",
+    "useAsGrains": "Grains",
+    "useAsImpulse": "Impulse",
+    "root": "root {{note}}",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteMessage": "Presets and takes that use it will play the built-in sample instead.",
+    "status": {
+      "trimmed": "Added. Only the first 30 seconds were kept.",
+      "failed": "The file couldn't be read as sound.",
+      "tooLarge": "The file is too big. The limit is 60 MB."
+    }
+  },
+  "theremin": {
+    "noVolumeHand": {
+      "full": "full volume",
+      "hold": "keep last volume",
+      "silent": "silence"
+    }
+  },
+  "tuning": {
+    "scale": {
+      "chromatic": "chromatic",
+      "major": "major",
+      "minor": "minor",
+      "harmonicMinor": "harmonic minor",
+      "pentatonicMajor": "major pentatonic",
+      "pentatonicMinor": "minor pentatonic",
+      "blues": "blues",
+      "wholeTone": "whole tone"
+    }
+  },
+  "gestures": {
+    "hint": "Choose what each gesture steers while you play.",
+    "target": {
+      "none": "nothing",
+      "filter": "brightness",
+      "vibrato": "vibrato",
+      "grainPosition": "grain position",
+      "grainSize": "grain size",
+      "grainMix": "grain level",
+      "irMix": "impulse mix",
+      "reverbMix": "reverb mix"
+    }
+  },
+  "keys": {
+    "hint": "On a computer keyboard, A to ; are the white keys and the row above has the black ones. Z and X change octave.",
+    "screenAria": "Piano keys"
+  },
+  "tone": {
+    "wave": {
+      "theremin": "theremin",
+      "sine": "sine",
+      "triangle": "triangle",
+      "sawtooth": "sawtooth",
+      "square": "square"
+    }
+  },
+  "equalizer": {
+    "flat": "Flat",
+    "curveAria": "Frequency curve"
+  },
+  "impulse": {
+    "hint": "The sound is played through an impulse, as if it were a room. Build one from noise or use any sample.",
+    "source": {
+      "noise": "noise",
+      "sample": "sample"
+    },
+    "noise": {
+      "white": "white",
+      "pink": "pink",
+      "brown": "brown"
+    }
+  },
+  "appBanner": {
+    "title": "Thereminen is also an Android app",
+    "open": "OPEN",
+    "getOnPlay": "GOOGLE PLAY"
+  },
+  "dial": {
+    "cameraFacing": "CAMERA",
+    "cameraDim": "PICTURE BRIGHTNESS",
+    "cameraFov": "CAMERA ANGLE",
+    "handSmoothing": "SMOOTHING",
+    "handsVisible": "SHOW HANDS",
+    "tuningLow": "LOWEST NOTE",
+    "tuningHigh": "HIGHEST NOTE",
+    "tuningScale": "SCALE",
+    "tuningRoot": "ROOT NOTE",
+    "tuningCorrection": "PITCH CORRECTION",
+    "tuningGlide": "GLIDE",
+    "masterVolume": "VOLUME",
+    "pitchReach": "PITCH FIELD",
+    "volumeReach": "VOLUME FIELD",
+    "noVolumeHand": "WITHOUT VOLUME HAND",
+    "pinchToPlay": "PINCH TO PLAY",
+    "leftHanded": "LEFT-HANDED",
+    "depthInfluence": "DEPTH",
+    "instrumentX": "SIDEWAYS",
+    "instrumentY": "HEIGHT",
+    "instrumentDistance": "DISTANCE",
+    "instrumentSize": "SIZE",
+    "noteGuide": "NOTE GUIDE",
+    "instrumentVisible": "SHOW INSTRUMENT",
+    "pinchPitchHand": "PINCH, PITCH HAND",
+    "pinchVolumeHand": "PINCH, VOLUME HAND",
+    "tiltPitchHand": "TILT, PITCH HAND",
+    "gestureAmount": "AMOUNT",
+    "keysLevel": "KEYS LEVEL",
+    "keysBase": "LOWEST KEY",
+    "keysAttack": "ATTACK",
+    "keysRelease": "RELEASE",
+    "toneLevel": "TONE LEVEL",
+    "toneWave": "WAVEFORM",
+    "toneBrightness": "BRIGHTNESS",
+    "toneResonance": "RESONANCE",
+    "toneDrive": "DRIVE",
+    "toneDetune": "DETUNE",
+    "toneSub": "SUB OCTAVE",
+    "vibratoDepth": "VIBRATO DEPTH",
+    "vibratoRate": "VIBRATO RATE",
+    "grainLevel": "GRAIN LEVEL",
+    "grainSample": "SAMPLE",
+    "grainSize": "GRAIN SIZE",
+    "grainDensity": "DENSITY",
+    "grainPosition": "POSITION",
+    "grainDrift": "DRIFT",
+    "grainSpray": "SPRAY",
+    "grainScatter": "PITCH SCATTER",
+    "grainSpread": "STEREO WIDTH",
+    "grainReverse": "REVERSED GRAINS",
+    "grainFollow": "FOLLOW THE PITCH",
+    "eqLowCut": "LOW CUT",
+    "eqLow": "100 HZ",
+    "eqLowMid": "350 HZ",
+    "eqMid": "1 KHZ",
+    "eqHighMid": "3.5 KHZ",
+    "eqHigh": "9 KHZ",
+    "irMix": "IMPULSE MIX",
+    "irSource": "SOURCE",
+    "irSample": "IMPULSE SAMPLE",
+    "irNoise": "NOISE",
+    "irLength": "LENGTH",
+    "irDecay": "DECAY",
+    "irDamping": "TREBLE DAMPING",
+    "irPreDelay": "PRE-DELAY",
+    "irReverse": "REVERSE",
+    "reverbMix": "REVERB MIX",
+    "reverbTime": "TIME",
+    "reverbSize": "ROOM SIZE",
+    "reverbDamping": "ROOM DAMPING",
+    "reverbPreDelay": "ROOM PRE-DELAY",
+    "recordVideo": "RECORD FILM",
+    "replayTakeSound": "REPLAY WITH THE TAKE'S SOUND",
+    "liveUpdate": {
+      "title": "APP UPDATES",
+      "intro": "The app fetches new versions of itself from {{host}}, so most updates arrive without the Play Store.",
+      "running": {
+        "label": "RUNNING VERSION",
+        "installed": "From the app install, built {{built}} ({{version}})",
+        "downloaded": "Downloaded, built {{built}} ({{version}})",
+        "trial": "starting up"
+      },
+      "pending": "A newer version is downloaded (built {{built}}, {{version}}) and waiting to be switched to.",
+      "updateNow": "UPDATE NOW",
+      "switchNow": "SWITCH TO NEW VERSION",
+      "updating": "UPDATING…",
+      "restarting": "RESTARTING…",
+      "progress": {
+        "checking": "Checking for a new version…",
+        "downloadingBytes": "Downloading {{done}} of {{total}}",
+        "downloadingFiles": "Preparing file {{done}} of {{total}}",
+        "finishing": "Finishing…",
+        "automatic": "(automatic check)"
+      },
+      "status": {
+        "applying": "Switching to the new version…",
+        "upToDate": "You have the newest version.",
+        "busy": "Another update check is running. Try again in a moment.",
+        "needsApk": "The newest version needs a newer app from the Play Store.",
+        "failedVersion": "The newest version didn't start on this device, so the app stays on the one that works.",
+        "error": "Couldn't update: {{message}}",
+        "lastOk": "Last checked {{time}}: up to date.",
+        "lastError": "Last check {{time}} failed: {{message}}",
+        "lastSkipped": "Last checked {{time}}: the newest version can't be used by this app install."
+      },
+      "autoCheck": "CHECK AUTOMATICALLY",
+      "autoApply": "SWITCH TO NEW VERSION",
+      "apply": {
+        "launch": "next start",
+        "background": "when returning",
+        "now": "right away",
+        "launchHint": "A downloaded version is used the next time the app starts from scratch.",
+        "backgroundHint": "A downloaded version is used when you come back to the app after a minute away, or right after opening it. Never while you play.",
+        "nowHint": "A downloaded version is used as soon as it's ready: the app reloads, even while you play."
+      },
+      "oldApk": "This app install updates itself on the next start. Install the latest app from the Play Store for the automatic-update settings.",
+      "reset": "BACK TO THE INSTALLED VERSION"
+    }
+  },
+  "apps": {
+    "hands": {
+      "name": "CAMERA & HANDS",
+      "desc": "Sees your hands through the camera, or follows your fingers on the screen."
+    },
+    "gestures": {
+      "name": "GESTURES",
+      "desc": "Pinching and tilting your hands changes the sound."
+    },
+    "theremin": {
+      "name": "THEREMIN",
+      "desc": "The instrument itself."
+    },
+    "tuning": {
+      "name": "TUNING",
+      "desc": "Range, scale, pitch correction and glide."
+    },
+    "keys": {
+      "name": "KEYS",
+      "desc": "Piano keys on screen and on the computer keyboard."
+    },
+    "tone": {
+      "name": "TONE",
+      "desc": "The synthesized voice: waveform, filter, drive and vibrato."
+    },
+    "grains": {
+      "name": "GRAINS",
+      "desc": "Plays a sample as a cloud of tiny pieces."
+    },
+    "samples": {
+      "name": "SAMPLES",
+      "desc": "Your own sounds, for grains and the impulse response."
+    },
+    "equalizer": {
+      "name": "EQUALIZER",
+      "desc": "Low cut and five bands."
+    },
+    "impulse-response": {
+      "name": "IMPULSE RESPONSE",
+      "desc": "Plays the sound through noise or a sample."
+    },
+    "reverb": {
+      "name": "REVERB",
+      "desc": "A room around the sound."
+    },
+    "recorder": {
+      "name": "RECORDER",
+      "desc": "Records and replays movements, keys, sound and film."
+    },
+    "live-update": {
+      "name": "UPDATES",
+      "desc": "Android app: fetches new versions from the website."
+    }
+  }
+}

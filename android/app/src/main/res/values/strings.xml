@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Thereminen</string>
+    <string name="title_activity_main">Thereminen</string>
+    <string name="package_name">se.thereminen.app</string>
+    <string name="custom_url_scheme">se.thereminen.app</string>
+</resources>

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "equalizer",
+  "name": "EQUALIZER",
+  "title": "Equalizer",
+  "version": "1.0.0",
+  "description": "A low cut and five bands.",
+  "kind": "effect",
+  "settingsGroup": "equalizer",
+  "defaultEnabled": true,
+  "dependencies": {},
+  "order": 10
+}

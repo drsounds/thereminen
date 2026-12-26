@@ -1,0 +1,14 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "hands",
+  "name": "HÄNDER",
+  "title": "Hands and camera",
+  "version": "1.0.0",
+  "description": "Opens the camera, tracks both hands on the device (MediaPipe) and places them in the scene. Touch and mouse work as stand-in hands.",
+  "kind": "input",
+  "settingsGroup": "hands",
+  "defaultEnabled": true,
+  "dependencies": {},
+  "order": -100,
+  "switchable": false
+}

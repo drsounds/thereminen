@@ -1,0 +1,13 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "tone",
+  "name": "TON",
+  "title": "Tone",
+  "version": "1.0.0",
+  "description": "Oscillators, filter, drive and vibrato.",
+  "kind": "source",
+  "settingsGroup": "tone",
+  "defaultEnabled": true,
+  "dependencies": {},
+  "order": 1
+}

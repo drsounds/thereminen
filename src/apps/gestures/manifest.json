@@ -1,0 +1,15 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "gestures",
+  "name": "GESTER",
+  "title": "Gestures",
+  "version": "1.0.0",
+  "description": "Pinching and tilting the hands steers sound parameters.",
+  "kind": "input",
+  "settingsGroup": "gestures",
+  "defaultEnabled": true,
+  "dependencies": {
+    "hands": "^1.0.0"
+  },
+  "order": -90
+}

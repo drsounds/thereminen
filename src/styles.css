@@ -1,0 +1,723 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@font-face {
+  font-family: "Bungalow Sans";
+  src: url("/font/Bungalow-Sans-Bold-Condensed.ttf") format("truetype");
+  /* Single bold-condensed file covers every weight, so the browser never
+     synthesizes a faux-bold on top of it for font-semibold/font-bold text. */
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  font-family:
+    "Bungalow Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  /* Prevents pull-to-refresh/rubber-banding at the page level. Not
+     touch-action: none here — that would also block touch-scrolling in
+     nested UI like the settings panel's scroll list, since touch-action
+     restrictions cascade down to descendants. The 3D view container itself
+     (which has no scrollable content) opts out of default gestures instead —
+     see the `touch-none` class on the mount div in routes/index.tsx. */
+  overscroll-behavior: none;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-sans: "Bungalow Sans", system-ui, -apple-system, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+html:has(main[data-view-aspect]:not([data-view-aspect="screen"])),
+body:has(main[data-view-aspect]:not([data-view-aspect="screen"])) {
+  background-color: #000;
+}
+
+/* ============================================================
+   UI chrome design tokens — selectable themes for the app's own
+   glass HUD (SettingsPanel, dialogs, joysticks, the virtual phone
+   shell): the buttons/menus/panels drawn over the 3D scene, as
+   opposed to the shadcn/marketing-page tokens above. Selected via
+   data-ui-theme on <html> (see src/lib/uiTheme.ts):
+     - "aqua"  (default, unset) — the original dark glass look.
+     - "scifi" — glowing glass "diode" look, accent hue is
+       user-adjustable via --ui-scifi-hue.
+     - "spa"   — flat minimalist white/black (follows .dark),
+       with a turquoise diagonal-gradient accent on primary
+       buttons; adjustable via --ui-spa-hue.
+   Only the .ui-* classes below are meant to be used in className —
+   raw --ui-* custom properties are theme plumbing.
+   ============================================================ */
+:root {
+  --ui-scifi-hue: 195;
+  --ui-spa-hue: 175;
+
+  /* Aqua (default) values — chosen to reproduce the original literal
+     Tailwind utilities (bg-black/40, border-white/15, etc.) exactly. */
+  --ui-surface: rgb(0 0 0 / 0.4);
+  --ui-surface-strong: rgb(0 0 0 / 0.55);
+  --ui-surface-solid: rgb(0 0 0 / 0.82);
+  --ui-tint-1: rgb(255 255 255 / 0.07);
+  --ui-tint-2: rgb(255 255 255 / 0.18);
+  --ui-tint-solid: rgb(255 255 255 / 0.85);
+  --ui-line-1: rgb(255 255 255 / 0.15);
+  --ui-line-2: rgb(255 255 255 / 0.22);
+  --ui-line-3: rgb(255 255 255 / 0.4);
+  --ui-ink: rgb(255 255 255 / 0.92);
+  --ui-ink-muted: rgb(255 255 255 / 0.65);
+  --ui-ink-faint: rgb(255 255 255 / 0.42);
+  --ui-press: rgb(255 255 255 / 0.16);
+  --ui-glow: rgb(255 255 255 / 0.35);
+  --ui-accent: #ffffff;
+
+  /* Primary/CTA button ("DELA", "Bekräfta", accept…) — plain ghost fill
+     by default so the aqua theme's primary buttons look as they always
+     have; scifi/spa give this real accent treatment. */
+  --ui-btn-bg: var(--ui-tint-2);
+  --ui-btn-border: var(--ui-line-2);
+  --ui-btn-ink: var(--ui-ink);
+  --ui-btn-shadow: none;
+}
+
+.ui-surface {
+  background: var(--ui-surface);
+  border-color: var(--ui-line-1);
+}
+.ui-surface-strong {
+  background: var(--ui-surface-strong);
+  border-color: var(--ui-line-1);
+}
+/* Settings scroll under this one, so it can't be see-through. */
+.ui-sticky-head {
+  background: #08070c;
+}
+[data-ui-theme="scifi"] .ui-sticky-head,
+[data-ui-theme="spa"] .ui-sticky-head {
+  background: var(--ui-surface-solid);
+}
+[data-ui-theme="glass"] .ui-sticky-head {
+  background: var(--ui-surface-strong);
+}
+.ui-surface-solid {
+  background: var(--ui-surface-solid);
+  border-color: var(--ui-line-1);
+}
+.ui-tint-1 {
+  background: var(--ui-tint-1);
+  border-color: var(--ui-line-2);
+}
+.ui-tint-2 {
+  background: var(--ui-tint-2);
+  border-color: var(--ui-line-2);
+}
+.ui-tint-solid {
+  background: var(--ui-tint-solid);
+}
+.ui-line-1 {
+  border-color: var(--ui-line-1);
+}
+.ui-line-2 {
+  border-color: var(--ui-line-2);
+}
+.ui-line-3 {
+  border-color: var(--ui-line-3);
+}
+.ui-ink {
+  color: var(--ui-ink);
+}
+.ui-ink-muted {
+  color: var(--ui-ink-muted);
+}
+.ui-ink-faint {
+  color: var(--ui-ink-faint);
+}
+.ui-press:active {
+  background: var(--ui-press);
+}
+.ui-press-ink:active {
+  color: var(--ui-ink);
+}
+.ui-focus-line:focus {
+  border-color: var(--ui-line-3);
+}
+.ui-focus-surface:focus {
+  background: var(--ui-surface-strong);
+}
+.ui-hover-line:hover {
+  border-color: var(--ui-line-3);
+}
+.ui-hover-ink:hover {
+  color: var(--ui-ink);
+}
+.ui-placeholder::placeholder {
+  color: var(--ui-ink-faint);
+}
+.ui-icon-btn {
+  background: var(--ui-surface-strong);
+  border-color: var(--ui-line-2);
+  color: var(--ui-ink-muted);
+}
+.ui-icon-btn:hover {
+  border-color: var(--ui-line-3);
+  color: var(--ui-ink);
+}
+.ui-thumb {
+  background: var(--ui-tint-solid);
+  border-color: var(--ui-line-3);
+  box-shadow: 0 0 20px var(--ui-glow);
+}
+.ui-btn {
+  background: var(--ui-btn-bg);
+  border-color: var(--ui-btn-border);
+  color: var(--ui-btn-ink);
+  box-shadow: var(--ui-btn-shadow);
+}
+.ui-btn:active {
+  filter: brightness(0.92);
+}
+
+/* Every button (and anything explicitly marked pressable) shrinks
+   slightly on press, Spotify-style — a fallback for any control that
+   doesn't already carry its own literal active:scale-* utility. */
+button:not(:disabled),
+[role="button"],
+.ui-pressable {
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.2s ease;
+}
+button:not(:disabled):active,
+[role="button"]:active,
+.ui-pressable:active {
+  transform: scale(0.96);
+}
+
+/* Performance: fully disables backdrop-filter (glass blur) app-wide.
+   Off by default (see DEFAULT_UI_THEME_SETTINGS in src/lib/uiTheme.ts) —
+   the toggle in Tema settings turns it back on. */
+/* LOGOTYP (uiTheme.ts logoHidden): the top right brand mark (the "brand"
+   Movable in routes/index.tsx) is hidden. */
+[data-ui-logo="hidden"] [data-movable="brand"] {
+  display: none !important;
+}
+
+[data-ui-blur="off"] * {
+  /* Prefixed first: the CSS minifier collapses the pair into whichever
+     comes last, and with the unprefixed one first it kept only the
+     -webkit- copy, so Chrome/Android never actually lost the blur. */
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ---------- Sci-fi: glowing glass "diode" look ---------- */
+[data-ui-theme="scifi"] {
+  --ui-accent: hsl(var(--ui-scifi-hue) 90% 60%);
+  --ui-surface: color-mix(in oklab, hsl(var(--ui-scifi-hue) 55% 9%) 82%, transparent);
+  --ui-surface-strong: color-mix(in oklab, hsl(var(--ui-scifi-hue) 50% 7%) 90%, transparent);
+  --ui-surface-solid: hsl(var(--ui-scifi-hue) 40% 6%);
+  --ui-tint-1: color-mix(in oklab, var(--ui-accent) 10%, transparent);
+  --ui-tint-2: color-mix(in oklab, var(--ui-accent) 24%, transparent);
+  --ui-tint-solid: hsl(var(--ui-scifi-hue) 55% 78%);
+  --ui-line-1: color-mix(in oklab, var(--ui-accent) 40%, transparent);
+  --ui-line-2: color-mix(in oklab, var(--ui-accent) 62%, transparent);
+  --ui-line-3: var(--ui-accent);
+  --ui-ink: color-mix(in oklab, white 85%, var(--ui-accent) 15%);
+  --ui-ink-muted: color-mix(in oklab, white 55%, var(--ui-accent) 25%);
+  --ui-ink-faint: color-mix(in oklab, white 32%, var(--ui-accent) 22%);
+  --ui-press: color-mix(in oklab, var(--ui-accent) 38%, transparent);
+  --ui-glow: color-mix(in oklab, var(--ui-accent) 65%, transparent);
+  --ui-btn-bg: color-mix(in oklab, var(--ui-accent) 20%, black 80%);
+  --ui-btn-border: var(--ui-accent);
+  --ui-btn-ink: color-mix(in oklab, white 90%, var(--ui-accent) 10%);
+  --ui-btn-shadow: 0 0 14px -2px var(--ui-accent);
+}
+/* Every glass surface reads as a lit diode panel: a hairline accent
+   edge plus a soft outward glow, and emphasized text picks up a
+   matching glow instead of just a color. */
+[data-ui-theme="scifi"] .ui-surface,
+[data-ui-theme="scifi"] .ui-surface-strong,
+[data-ui-theme="scifi"] .ui-surface-solid,
+[data-ui-theme="scifi"] .ui-icon-btn {
+  box-shadow:
+    inset 0 0 0 1px var(--ui-line-1),
+    0 0 16px -6px var(--ui-accent);
+}
+[data-ui-theme="scifi"] .ui-ink {
+  text-shadow: 0 0 6px color-mix(in oklab, var(--ui-accent) 50%, transparent);
+}
+
+/* ---------- Spa: flat minimalist, gradient accent buttons ---------- */
+[data-ui-theme="spa"] {
+  --ui-accent: hsl(var(--ui-spa-hue) 65% 42%);
+  --ui-accent-2: hsl(calc(var(--ui-spa-hue) + 35) 75% 48%);
+  --ui-btn-bg: linear-gradient(135deg, var(--ui-accent), var(--ui-accent-2));
+  --ui-btn-border: transparent;
+  --ui-btn-ink: #ffffff;
+  --ui-btn-shadow: 0 8px 20px -8px hsl(var(--ui-spa-hue) 60% 40% / 0.65);
+}
+/* Dark mode (default for spa, matching the rest of the app): near-black
+   solid surfaces instead of aqua's translucent glass. */
+:root[data-ui-theme="spa"] {
+  --ui-surface: #101113;
+  --ui-surface-strong: #050506;
+  --ui-surface-solid: #000000;
+  --ui-tint-1: rgb(255 255 255 / 0.06);
+  --ui-tint-2: rgb(255 255 255 / 0.12);
+  --ui-tint-solid: #ffffff;
+  --ui-line-1: rgb(255 255 255 / 0.08);
+  --ui-line-2: rgb(255 255 255 / 0.14);
+  --ui-line-3: rgb(255 255 255 / 0.22);
+  --ui-ink: rgb(255 255 255 / 0.92);
+  --ui-ink-muted: rgb(255 255 255 / 0.6);
+  --ui-ink-faint: rgb(255 255 255 / 0.4);
+  --ui-press: rgb(255 255 255 / 0.1);
+  --ui-glow: hsl(var(--ui-spa-hue) 60% 55% / 0.4);
+}
+/* Light mode: solid white surfaces. */
+:root[data-ui-theme="spa"]:not(.dark) {
+  --ui-surface: #ffffff;
+  --ui-surface-strong: #f3f4f5;
+  --ui-surface-solid: #ffffff;
+  --ui-tint-1: rgb(0 0 0 / 0.04);
+  --ui-tint-2: rgb(0 0 0 / 0.07);
+  --ui-tint-solid: #111111;
+  --ui-line-1: rgb(0 0 0 / 0.09);
+  --ui-line-2: rgb(0 0 0 / 0.13);
+  --ui-line-3: rgb(0 0 0 / 0.2);
+  --ui-ink: rgb(0 0 0 / 0.88);
+  --ui-ink-muted: rgb(0 0 0 / 0.55);
+  --ui-ink-faint: rgb(0 0 0 / 0.35);
+  --ui-press: rgb(0 0 0 / 0.06);
+  --ui-glow: hsl(var(--ui-spa-hue) 60% 45% / 0.3);
+}
+/* Flat minimalist panels read as solid cards, not glass — softer
+   corners read calmer than the sharp glow of scifi's diode edges. */
+[data-ui-theme="spa"] .ui-surface,
+[data-ui-theme="spa"] .ui-surface-strong,
+[data-ui-theme="spa"] .ui-surface-solid {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+/* ---------- Liquid Glass: customizable refractive glass ----------
+   Opt-in only (the default stays blur-free for CPU/GPU energy). Every
+   --ui-glass-* value comes from the visitor's own settings via
+   liquidGlassCssVars() in src/lib/uiTheme.ts: tint hue/strength, fill
+   opacity, edge highlight, corner radius and the full backdrop-filter
+   chain (refraction url() + blur + saturate, or "none"). <html> carries
+   data-ui-blur="glass" in this theme, so the blur-off kill switch above
+   never matches and this theme's own filter is what applies. */
+[data-ui-theme="glass"] {
+  --ui-glass-hue: 200;
+  --ui-glass-tint: 25%;
+  --ui-glass-alpha: 22%;
+  --ui-glass-hl: 0.65;
+  --ui-glass-radius: 24px;
+  --ui-glass-filter: blur(14px) saturate(170%);
+
+  --ui-accent: hsl(var(--ui-glass-hue) 85% 62%);
+  --ui-glass-tone: color-mix(
+    in oklab,
+    hsl(var(--ui-glass-hue) 70% 45%) var(--ui-glass-tint),
+    rgb(12 16 24)
+  );
+  --ui-surface: color-mix(in oklab, var(--ui-glass-tone) var(--ui-glass-alpha), transparent);
+  --ui-surface-strong: color-mix(
+    in oklab,
+    var(--ui-glass-tone) calc(var(--ui-glass-alpha) + 12%),
+    transparent
+  );
+  --ui-surface-solid: color-mix(in oklab, var(--ui-glass-tone) 88%, transparent);
+  --ui-tint-1: rgb(255 255 255 / 0.08);
+  --ui-tint-2: rgb(255 255 255 / 0.2);
+  --ui-tint-solid: rgb(255 255 255 / 0.92);
+  --ui-line-1: rgb(255 255 255 / calc(0.1 + var(--ui-glass-hl) * 0.2));
+  --ui-line-2: rgb(255 255 255 / calc(0.14 + var(--ui-glass-hl) * 0.24));
+  --ui-line-3: rgb(255 255 255 / calc(0.3 + var(--ui-glass-hl) * 0.4));
+  --ui-ink: rgb(255 255 255 / 0.95);
+  --ui-ink-muted: rgb(255 255 255 / 0.72);
+  --ui-ink-faint: rgb(255 255 255 / 0.5);
+  --ui-press: rgb(255 255 255 / 0.18);
+  --ui-glow: rgb(255 255 255 / 0.4);
+  --ui-btn-bg: color-mix(in oklab, var(--ui-accent) 35%, rgb(255 255 255 / 0.12));
+  --ui-btn-border: rgb(255 255 255 / calc(0.2 + var(--ui-glass-hl) * 0.4));
+  --ui-btn-ink: #ffffff;
+  --ui-btn-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(var(--ui-glass-hl) * 0.7)),
+    0 6px 18px -8px rgb(0 0 0 / 0.45);
+
+  /* Specular sheen across the top-left of every panel, and the lit/shaded
+     rims that make a flat rectangle read as a thick, curved slab. */
+  --ui-glass-sheen: linear-gradient(
+    135deg,
+    rgb(255 255 255 / calc(var(--ui-glass-hl) * 0.22)) 0%,
+    rgb(255 255 255 / calc(var(--ui-glass-hl) * 0.05)) 35%,
+    transparent 55%,
+    rgb(255 255 255 / calc(var(--ui-glass-hl) * 0.06)) 100%
+  );
+  --ui-glass-rim:
+    inset 1px 1px 0 rgb(255 255 255 / calc(var(--ui-glass-hl) * 0.75)),
+    inset -1px -1px 0 rgb(255 255 255 / calc(var(--ui-glass-hl) * 0.25)),
+    inset 0 0 14px rgb(255 255 255 / calc(var(--ui-glass-hl) * 0.12)),
+    0 10px 30px -12px rgb(0 0 0 / 0.45);
+}
+/* Light variant: milky glass with dark ink, for bright daytime scenes. */
+:root[data-ui-theme="glass"]:not(.dark) {
+  --ui-glass-tone: color-mix(
+    in oklab,
+    hsl(var(--ui-glass-hue) 80% 70%) var(--ui-glass-tint),
+    rgb(250 252 255)
+  );
+  --ui-surface-solid: color-mix(in oklab, var(--ui-glass-tone) 92%, transparent);
+  --ui-tint-1: rgb(255 255 255 / 0.3);
+  --ui-tint-2: rgb(255 255 255 / 0.55);
+  --ui-tint-solid: rgb(20 24 32 / 0.9);
+  --ui-ink: rgb(10 14 22 / 0.9);
+  --ui-ink-muted: rgb(10 14 22 / 0.66);
+  --ui-ink-faint: rgb(10 14 22 / 0.45);
+  --ui-press: rgb(0 0 0 / 0.08);
+  --ui-glow: rgb(255 255 255 / 0.6);
+  --ui-btn-ink: rgb(10 14 22 / 0.92);
+  --ui-btn-bg: color-mix(in oklab, var(--ui-accent) 30%, rgb(255 255 255 / 0.55));
+}
+/* Glass panels and floating icon buttons: tinted fill + sheen + rims. */
+[data-ui-theme="glass"] :is(.ui-surface, .ui-surface-strong, .ui-surface-solid, .ui-icon-btn) {
+  background: var(--ui-glass-sheen), var(--ui-surface);
+  box-shadow: var(--ui-glass-rim);
+}
+[data-ui-theme="glass"] .ui-surface-strong {
+  background: var(--ui-glass-sheen), var(--ui-surface-strong);
+}
+[data-ui-theme="glass"] .ui-surface-solid {
+  background: var(--ui-glass-sheen), var(--ui-surface-solid);
+}
+[data-ui-theme="glass"] .ui-icon-btn {
+  background: var(--ui-glass-sheen), var(--ui-surface-strong);
+}
+/* Everything the app already marks as glass (any backdrop-blur-* utility)
+   plus the panel tokens gets this theme's own filter chain, consistently. */
+[data-ui-theme="glass"]
+  :is([class*="backdrop-blur"], .ui-surface, .ui-surface-strong, .ui-icon-btn) {
+  -webkit-backdrop-filter: var(--ui-glass-filter);
+  backdrop-filter: var(--ui-glass-filter);
+}
+[data-ui-theme="glass"]
+  [class*="backdrop-blur"]:not(.ui-surface, .ui-surface-strong, .ui-surface-solid, .ui-icon-btn) {
+  box-shadow: var(--ui-glass-rim);
+}
+/* Panels and dialogs take the chosen corner radius; pills/circles keep
+   their shape. */
+[data-ui-theme="glass"] :is(.ui-surface, .ui-surface-strong, .ui-surface-solid):not(.rounded-full) {
+  border-radius: var(--ui-glass-radius);
+}
+[data-ui-theme="glass"] .ui-ink {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+:root[data-ui-theme="glass"]:not(.dark) .ui-ink {
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
+}
+
+/* Liquid Glass bevels: every button and active tab/toggle gets a glassy
+   bevelled edge whose lit rim, shaded rim and inner glint slide across the
+   control as it scrolls — like a curved glass edge catching a fixed light
+   as it moves past. Driven purely by a CSS scroll-driven animation
+   (animation-timeline: view()), so no JS runs per scroll frame. --ui-bevel
+   goes from 1 (control entering at the bottom of its scroller) to -1
+   (leaving at the top). Where view timelines aren't supported, or the
+   control doesn't scroll (fixed HUD buttons), it keeps a static bevel lit
+   from above. */
+@property --ui-bevel {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.6;
+}
+@keyframes ui-bevel-scroll {
+  from {
+    --ui-bevel: 1;
+  }
+  to {
+    --ui-bevel: -1;
+  }
+}
+[data-ui-theme="glass"] {
+  --ui-bevel-edge: calc(0.6 + var(--ui-glass-hl) * 0.6);
+}
+[data-ui-theme="glass"] :is(button, [role="button"], [role="tab"], .ui-btn) {
+  --ui-bevel-lit: rgb(255 255 255 / calc(var(--ui-glass-hl) * 0.85));
+  --ui-bevel-shade: rgb(0 0 0 / calc(var(--ui-glass-hl) * 0.35));
+  --ui-bevel-glint: rgb(255 255 255 / calc(var(--ui-glass-hl) * 0.32));
+  box-shadow:
+    inset calc(var(--ui-bevel) * 0.6px) calc(var(--ui-bevel) * 1.6px * var(--ui-bevel-edge)) 0 0
+      var(--ui-bevel-lit),
+    inset calc(var(--ui-bevel) * -0.6px) calc(var(--ui-bevel) * -1.6px * var(--ui-bevel-edge)) 0 0
+      var(--ui-bevel-shade),
+    inset 0 calc(var(--ui-bevel) * 9px) 10px -7px var(--ui-bevel-glint),
+    0 4px 14px -8px rgb(0 0 0 / 0.4);
+}
+/* Active tabs, selected chips and pressed toggles read as raised glass:
+   a thicker, brighter bevel than an idle button. */
+[data-ui-theme="glass"]
+  :is(
+    [aria-pressed="true"],
+    [aria-checked="true"],
+    [aria-selected="true"],
+    [aria-current]:not([aria-current="false"])
+  ) {
+  --ui-bevel-edge: calc(1.1 + var(--ui-glass-hl) * 0.9);
+  --ui-bevel-lit: rgb(255 255 255 / calc(0.25 + var(--ui-glass-hl) * 0.75));
+  --ui-bevel-glint: rgb(255 255 255 / calc(0.1 + var(--ui-glass-hl) * 0.45));
+}
+@supports (animation-timeline: view()) {
+  [data-ui-theme="glass"] :is(button, [role="button"], [role="tab"], .ui-btn) {
+    animation: ui-bevel-scroll linear both;
+    animation-timeline: view();
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-theme="glass"] :is(button, [role="button"], [role="tab"], .ui-btn) {
+    animation: none;
+  }
+}
+
+/* Splash screen's animated meshed-gradient background (see SplashScreen in
+   routes/index.tsx): a handful of large, heavily blurred radial-gradient
+   blobs, each drifting on its own slow loop so the blend between them keeps
+   shifting like a live mesh gradient rather than a static wash of color. */
+.aq-splash-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.75;
+  will-change: transform;
+}
+.aq-splash-blob--1 {
+  top: -10%;
+  left: -15%;
+  width: 70vmax;
+  height: 70vmax;
+  background: radial-gradient(circle at 30% 30%, #7a3cff, transparent 65%);
+  animation: aq-splash-drift-1 26s ease-in-out infinite;
+}
+.aq-splash-blob--2 {
+  top: 8%;
+  right: -20%;
+  width: 60vmax;
+  height: 60vmax;
+  background: radial-gradient(circle at 60% 40%, #ff8a5c, transparent 60%);
+  animation: aq-splash-drift-2 32s ease-in-out infinite;
+}
+.aq-splash-blob--3 {
+  bottom: -25%;
+  left: 5%;
+  width: 80vmax;
+  height: 80vmax;
+  background: radial-gradient(circle at 50% 50%, #2a1a6b, transparent 65%);
+  animation: aq-splash-drift-3 30s ease-in-out infinite;
+}
+.aq-splash-blob--4 {
+  bottom: -18%;
+  right: -12%;
+  width: 65vmax;
+  height: 65vmax;
+  background: radial-gradient(circle at 40% 60%, #c23a8a, transparent 65%);
+  animation: aq-splash-drift-4 22s ease-in-out infinite;
+}
+@keyframes aq-splash-drift-1 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(6%, 8%) scale(1.08);
+  }
+}
+@keyframes aq-splash-drift-2 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-8%, 6%) scale(1.05);
+  }
+}
+@keyframes aq-splash-drift-3 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-6%, -8%) scale(1.1);
+  }
+}
+@keyframes aq-splash-drift-4 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(8%, -6%) scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aq-splash-blob {
+    animation: none !important;
+  }
+}
+
+/* Settings search (src/components/settingsNav.tsx): SettingRow/Findable mark
+   the matches with data-srow; hide result groups with none, and anything in
+   a group's body that isn't a match and doesn't contain one (hints, section
+   titles, stray buttons). A group whose own name matched (data-sall) shows
+   everything. */
+.sp-results .sp-group:not([data-sall]):not(:has([data-srow])) {
+  display: none;
+}
+.sp-results .sp-group:not([data-sall]) .sp-group-body > :not([data-srow]):not(:has([data-srow])) {
+  display: none;
+}
+.sp-results:has([data-srow]) .sp-empty,
+.sp-results:has([data-sall]) .sp-empty {
+  display: none;
+}

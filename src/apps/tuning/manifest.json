@@ -1,0 +1,13 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "tuning",
+  "name": "STÄMNING",
+  "title": "Tuning",
+  "version": "1.0.0",
+  "description": "Pitch range, scale, pitch correction and glide of the pitch antenna.",
+  "kind": "input",
+  "settingsGroup": "tuning",
+  "defaultEnabled": true,
+  "dependencies": {},
+  "switchable": false
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "grains",
+  "name": "KORN",
+  "title": "Grains",
+  "version": "1.0.0",
+  "description": "Granular synthesis: plays the pitch as a cloud of tiny pieces of a sample.",
+  "kind": "source",
+  "settingsGroup": "grains",
+  "defaultEnabled": true,
+  "dependencies": {
+    "samples": "^1.0.0"
+  },
+  "order": 2
+}

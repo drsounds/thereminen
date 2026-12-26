@@ -1,0 +1,13 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "samples",
+  "name": "LJUDFILER",
+  "title": "Sample library",
+  "version": "1.0.0",
+  "description": "Short sounds uploaded by the user, kept on the device. Used by grains and by the impulse response.",
+  "kind": "feature",
+  "settingsGroup": "samples",
+  "defaultEnabled": true,
+  "dependencies": {},
+  "switchable": false
+}

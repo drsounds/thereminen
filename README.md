@@ -1,0 +1,41 @@
+# Thereminen
+
+Play a theremin in the air. The camera sees your hands, a 3D theremin stands in the picture, and
+one hand sets the pitch while the other sets the volume. Runs in the browser and as an Android app
+(`se.thereminen.app`). Site: https://thereminen.app.spacify.se
+
+- **Hands**: MediaPipe hand tracking, on the device. Without a camera, play by touch or mouse.
+- **Sound**: Web Audio synthesis: an oscillator voice, plus a granular voice that plays short
+  samples you upload (kept in the browser's own storage).
+- **Effects**: five-band equalizer, impulse response (noise or any sample) and reverb.
+- **Keys**: play along on a computer keyboard or the piano on screen.
+- **Recording**: hand movements, keys, turned dials and the sound, and film if you want it.
+  Replay takes, or export WAV, film, MIDI and JSON.
+
+## Develop
+
+Needs [Bun](https://bun.sh) and Node 22 or later.
+
+```sh
+bun install
+bun run dev         # the camera needs https or localhost
+bun run test
+bun run typecheck
+bun run lint
+bun run icons       # after changing public/icon.svg
+```
+
+## Build
+
+| Command                       | Result                                                       |
+| ----------------------------- | ------------------------------------------------------------ |
+| `bun run build:native-update` | `native-bundle/`, what the Android app updates itself from   |
+| `bun run build:prod`          | `.output/`, the website                                      |
+| `bun run start`               | serves both (`native-bundle/` at `/native`), port 3000       |
+| `bun run build:capacitor`     | the offline bundle for the APK, then `bunx cap sync android` |
+
+Both builds write `.output/`, so run `build:native-update` before `build:prod`.
+`docker compose up --build` does all of it.
+
+More: [ARCHITECTURE.md](ARCHITECTURE.md) for how the code fits together,
+[CAPACITOR_APP.md](CAPACITOR_APP.md) for the Android app, live updates and releases.
