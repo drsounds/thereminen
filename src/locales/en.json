@@ -323,7 +323,8 @@
       "note": "the theremin’s note",
       "chord": "one note of the chord"
     },
-    "heightHint": "Lift or lower the hand by the rod to move the note to the nearest harmonic note above or below. The rings on the rod show the steps; the middle one leaves it as it is."
+    "heightHint": "Lift or lower the hand by the rod to move the note to the nearest harmonic note above or below. The rings on the rod show the steps; the middle one leaves it as it is.",
+    "bendsHint": "In front of the camera, bend one finger of the hand by the rod to move its own note of the chord to the nearest one that fits: up, or down when the hand is low on the rod. The index finger has the lowest note. Straighten it and the note goes back."
   },
   "keys": {
     "hint": "On a computer keyboard, A to ; are the white keys and the row above has the black ones. Z and X change octave.",
@@ -487,6 +488,7 @@
     "chordsGesture": "NEXT CHORD GESTURE",
     "chordsLevel": "CHORD LEVEL",
     "chordsLead": "THEREMIN VOICE",
+    "chordsBends": "FINGERS CHANGE THE CHORD",
     "chordsFingers": "FINGER MELODIES",
     "chordsRiffs": "RIFFS",
     "chordsTempo": "TEMPO",

@@ -323,7 +323,8 @@
       "note": "thereminens ton",
       "chord": "en ton i ackordet"
     },
-    "heightHint": "Höj eller sänk handen vid staven för att flytta tonen till närmaste harmoniska ton uppåt eller nedåt. Ringarna på staven visar stegen, och den mittersta lämnar tonen som den är."
+    "heightHint": "Höj eller sänk handen vid staven för att flytta tonen till närmaste harmoniska ton uppåt eller nedåt. Ringarna på staven visar stegen, och den mittersta lämnar tonen som den är.",
+    "bendsHint": "Framför kameran: böj ett finger på handen vid staven för att flytta fingrets egen ton i ackordet till närmaste ton som passar, uppåt eller, när handen är lågt vid staven, nedåt. Pekfingret har den lägsta tonen. Räta ut fingret så går tonen tillbaka."
   },
   "keys": {
     "hint": "På ett datortangentbord är A till Ö de vita tangenterna och raden ovanför har de svarta. Z och X byter oktav.",
@@ -487,6 +488,7 @@
     "chordsGesture": "GEST FÖR NÄSTA ACKORD",
     "chordsLevel": "ACKORDENS NIVÅ",
     "chordsLead": "THEREMINENS RÖST",
+    "chordsBends": "FINGRAR ÄNDRAR ACKORDET",
     "chordsFingers": "FINGERMELODIER",
     "chordsRiffs": "RIFF",
     "chordsTempo": "TEMPO",
