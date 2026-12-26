@@ -98,6 +98,10 @@
         "label": "TUNING",
         "desc": "Range, scale, correction and glide"
       },
+      "chords": {
+        "label": "CHORDS",
+        "desc": "Chord progressions and finger melodies"
+      },
       "gestures": {
         "label": "GESTURES",
         "desc": "Steer the sound by pinching and tilting"
@@ -272,6 +276,42 @@
       "reverbMix": "reverb mix"
     }
   },
+  "chords": {
+    "hint": "The hand by the rod plays chords. Its gesture goes on to the next chord, and so does a tap on the chord's name or each new touch on the screen. After six seconds without that hand the progression starts over.",
+    "fitting": "fits the hand",
+    "fingersHint": "The other hand plays melodies instead of volume: bend one finger at a time. Each has its own note in the chord, and with riffs on, a finger you hold goes on with a riff. A closed fist is a rest.",
+    "nextAria": "Chord {{now}}. Go on to {{next}}",
+    "scale": {
+      "major": "major",
+      "minor": "minor",
+      "harmonicMinor": "harmonic minor",
+      "melodicMinor": "melodic minor",
+      "dorian": "Dorian",
+      "phrygian": "Phrygian",
+      "lydian": "Lydian",
+      "mixolydian": "Mixolydian"
+    },
+    "format": {
+      "triad": "triad",
+      "seventh": "seventh",
+      "ninth": "ninth",
+      "sixth": "sixth",
+      "sus2": "sus2",
+      "sus4": "sus4",
+      "fifth": "open fifth"
+    },
+    "gesture": {
+      "pinch": "pinch",
+      "fist": "close the hand",
+      "tilt": "tilt the hand"
+    },
+    "lead": {
+      "chord": "follows the chord",
+      "scale": "follows the scale",
+      "free": "as tuned",
+      "silent": "silent"
+    }
+  },
   "keys": {
     "hint": "On a computer keyboard, A to ; are the white keys and the row above has the black ones. Z and X change octave.",
     "screenAria": "Piano keys"
@@ -425,7 +465,19 @@
       },
       "oldApk": "This app install updates itself on the next start. Install the latest app from the Play Store for the automatic-update settings.",
       "reset": "BACK TO THE INSTALLED VERSION"
-    }
+    },
+    "chordsOn": "PLAY CHORDS",
+    "chordsRoot": "KEY",
+    "chordsScale": "CHORD SCALE",
+    "chordsFormat": "CHORD TYPE",
+    "chordsProgression": "PROGRESSION",
+    "chordsGesture": "NEXT CHORD GESTURE",
+    "chordsLevel": "CHORD LEVEL",
+    "chordsLead": "THEREMIN VOICE",
+    "chordsFingers": "FINGER MELODIES",
+    "chordsRiffs": "RIFFS",
+    "chordsTempo": "TEMPO",
+    "chordsMelodyLevel": "MELODY LEVEL"
   },
   "apps": {
     "hands": {
@@ -435,6 +487,10 @@
     "gestures": {
       "name": "GESTURES",
       "desc": "Pinching and tilting your hands changes the sound."
+    },
+    "chords": {
+      "name": "CHORDS",
+      "desc": "Chords in a scale that a gesture moves on, and melodies with the fingers of the other hand."
     },
     "theremin": {
       "name": "THEREMIN",

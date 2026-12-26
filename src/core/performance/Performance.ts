@@ -1,4 +1,4 @@
-import type { Hand, InstrumentPose, ModTarget } from "./types";
+import type { Hand, Harmony, InstrumentPose, ModTarget } from "./types";
 
 /**
  * What is being played right now. The theremin app writes pitch and loudness, gestures write the
@@ -14,6 +14,12 @@ export class Performance {
   hz = 220;
   /** Loudness of the theremin voice, 0..1. */
   gain = 0;
+  /** How much the pitch hand would sound, 0..1, also when its own voice is silent. */
+  reach = 0;
+  /** The note (MIDI) the pitch hand is at, before it is pulled to a scale. */
+  handNote = 60;
+  /** Set by the chords while they are on. */
+  harmony: Harmony | null = null;
   instrument: InstrumentPose = { x: 0, y: 0, z: -0.5, scale: 1, flipped: false };
   /** True while a take is playing instead of the live hands. */
   playback = false;

@@ -1,9 +1,8 @@
 import * as THREE from "three";
 import { ROLE_COLORS } from "@/apps/hands/HandsMesh";
-import { nearestScaleNote, NOTE_NAMES, SCALES } from "@/core/performance/music";
+import { nearestScaleNote, NOTE_NAMES } from "@/core/performance/music";
 import type { InstrumentPose, Vec3 } from "@/core/performance/types";
-import type { TuningSettings } from "@/apps/tuning/settings";
-import { distanceOfNote, PITCH_ANTENNA, VOLUME_LOOP } from "./mapping";
+import { distanceOfNote, notesOf, PITCH_ANTENNA, VOLUME_LOOP, type Tuning } from "./mapping";
 
 const CABINET = { width: 0.42, height: 0.07, depth: 0.13 };
 
@@ -117,21 +116,21 @@ export class ThereminModel {
   }
 
   /** Lines where the scale's notes are, with the root notes named. */
-  setGuide(visible: boolean, reach: number, tuning: TuningSettings) {
+  setGuide(visible: boolean, reach: number, tuning: Tuning) {
     this.guide.visible = visible;
     if (!visible) return;
     const key = JSON.stringify([reach, tuning]);
     if (key === this.guideKey) return;
     this.guideKey = key;
     this.clearGuide();
-    const scale = SCALES[tuning.tuningScale] ?? SCALES.chromatic;
+    const { root: home, steps } = notesOf(tuning);
     const low = Math.min(tuning.tuningLow, tuning.tuningHigh);
     const high = Math.max(tuning.tuningLow, tuning.tuningHigh);
     const base = PITCH_ANTENNA.bottom + 0.004;
     const points: number[] = [];
     for (let note = Math.ceil(low); note <= high; note++) {
-      if (nearestScaleNote(note, scale, tuning.tuningRoot) !== note) continue;
-      const root = (((note - tuning.tuningRoot) % 12) + 12) % 12 === 0;
+      if (nearestScaleNote(note, steps, home) !== note) continue;
+      const root = (((note - home) % 12) + 12) % 12 === 0;
       const x = PITCH_ANTENNA.x - distanceOfNote(note, reach, tuning);
       points.push(x, base, 0, x, base + (root ? 0.05 : 0.022), 0);
       if (!root) continue;

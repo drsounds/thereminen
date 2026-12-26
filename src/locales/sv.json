@@ -98,6 +98,10 @@
         "label": "STÄMNING",
         "desc": "Omfång, skala, korrigering och glid"
       },
+      "chords": {
+        "label": "ACKORD",
+        "desc": "Ackordföljder och fingermelodier"
+      },
       "gestures": {
         "label": "GESTER",
         "desc": "Styr ljudet genom att nypa och luta"
@@ -272,6 +276,42 @@
       "reverbMix": "efterklangens mix"
     }
   },
+  "chords": {
+    "hint": "Handen vid staven spelar ackord. Dess gest går vidare till nästa ackord, och det gör också ett tryck på ackordets namn eller varje ny beröring på skärmen. Efter sex sekunder utan den handen börjar följden om.",
+    "fitting": "passar handen",
+    "fingersHint": "Den andra handen spelar melodier i stället för volym: böj ett finger i taget. Varje finger har sin egen ton i ackordet, och med riff på fortsätter ett finger du håller böjt med ett riff. En knuten näve är paus.",
+    "nextAria": "Ackord {{now}}. Gå vidare till {{next}}",
+    "scale": {
+      "major": "dur",
+      "minor": "moll",
+      "harmonicMinor": "harmonisk moll",
+      "melodicMinor": "melodisk moll",
+      "dorian": "dorisk",
+      "phrygian": "frygisk",
+      "lydian": "lydisk",
+      "mixolydian": "mixolydisk"
+    },
+    "format": {
+      "triad": "treklang",
+      "seventh": "septima",
+      "ninth": "nona",
+      "sixth": "sext",
+      "sus2": "sus2",
+      "sus4": "sus4",
+      "fifth": "öppen kvint"
+    },
+    "gesture": {
+      "pinch": "nyp",
+      "fist": "knyt handen",
+      "tilt": "luta handen"
+    },
+    "lead": {
+      "chord": "följer ackordet",
+      "scale": "följer skalan",
+      "free": "som stämningen",
+      "silent": "tyst"
+    }
+  },
   "keys": {
     "hint": "På ett datortangentbord är A till Ö de vita tangenterna och raden ovanför har de svarta. Z och X byter oktav.",
     "screenAria": "Pianotangenter"
@@ -425,7 +465,19 @@
       },
       "oldApk": "Den här installationen uppdaterar sig vid nästa start. Installera senaste appen från Play Butik för inställningarna för automatisk uppdatering.",
       "reset": "TILLBAKA TILL INSTALLERAD VERSION"
-    }
+    },
+    "chordsOn": "SPELA ACKORD",
+    "chordsRoot": "TONART",
+    "chordsScale": "ACKORDSKALA",
+    "chordsFormat": "ACKORDTYP",
+    "chordsProgression": "ACKORDFÖLJD",
+    "chordsGesture": "GEST FÖR NÄSTA ACKORD",
+    "chordsLevel": "ACKORDENS NIVÅ",
+    "chordsLead": "THEREMINENS RÖST",
+    "chordsFingers": "FINGERMELODIER",
+    "chordsRiffs": "RIFF",
+    "chordsTempo": "TEMPO",
+    "chordsMelodyLevel": "MELODINS NIVÅ"
   },
   "apps": {
     "hands": {
@@ -435,6 +487,10 @@
     "gestures": {
       "name": "GESTER",
       "desc": "Ändra ljudet genom att nypa och luta händerna."
+    },
+    "chords": {
+      "name": "ACKORD",
+      "desc": "Ackord i en skala som en gest för vidare, och melodier med den andra handens fingrar."
     },
     "theremin": {
       "name": "THEREMIN",

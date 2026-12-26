@@ -1,0 +1,58 @@
+import { useTranslation } from "react-i18next";
+import { ChoiceRow, Hint, NumberRow, ToggleRow } from "@/components/rows";
+import { useSettings } from "@/core/apps/settings";
+import { NOTE_NAMES } from "@/core/performance/music";
+import { CHORD_GESTURES } from "./handGesture";
+import { CHORD_FORMAT_IDS, CHORD_SCALE_IDS, PROGRESSION_IDS } from "./harmony";
+import { CHORD_LEADS, CHORDS_DEFAULTS } from "./settings";
+
+const ROOTS = NOTE_NAMES.map((_, i) => i);
+
+export function ChordsPanel() {
+  const { t } = useTranslation();
+  const [s, set] = useSettings(CHORDS_DEFAULTS);
+  const row = { s, set };
+  return (
+    <>
+      <ToggleRow {...row} k="chordsOn" />
+      <Hint>{t("chords.hint")}</Hint>
+      <ChoiceRow {...row} k="chordsRoot" options={ROOTS} labelOf={(v) => NOTE_NAMES[v]} />
+      <ChoiceRow
+        {...row}
+        k="chordsScale"
+        options={CHORD_SCALE_IDS}
+        labelOf={(v) => t(`chords.scale.${v}`)}
+      />
+      <ChoiceRow
+        {...row}
+        k="chordsFormat"
+        options={CHORD_FORMAT_IDS}
+        labelOf={(v) => t(`chords.format.${v}`)}
+      />
+      <ChoiceRow
+        {...row}
+        k="chordsProgression"
+        options={PROGRESSION_IDS}
+        labelOf={(v) => (v === "fitting" ? t("chords.fitting") : v.replaceAll(" ", " – "))}
+      />
+      <ChoiceRow
+        {...row}
+        k="chordsGesture"
+        options={CHORD_GESTURES}
+        labelOf={(v) => t(`chords.gesture.${v}`)}
+      />
+      <NumberRow {...row} k="chordsLevel" min={0} max={100} step={5} unit=" %" />
+      <ChoiceRow
+        {...row}
+        k="chordsLead"
+        options={CHORD_LEADS}
+        labelOf={(v) => t(`chords.lead.${v}`)}
+      />
+      <ToggleRow {...row} k="chordsFingers" />
+      <Hint>{t("chords.fingersHint")}</Hint>
+      <ToggleRow {...row} k="chordsRiffs" />
+      <NumberRow {...row} k="chordsTempo" min={30} max={200} unit=" BPM" />
+      <NumberRow {...row} k="chordsMelodyLevel" min={0} max={100} step={5} unit=" %" />
+    </>
+  );
+}
