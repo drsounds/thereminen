@@ -2,9 +2,10 @@ import { useTranslation } from "react-i18next";
 import { ChoiceRow, Hint, NumberRow, ToggleRow } from "@/components/rows";
 import { useSettings } from "@/core/apps/settings";
 import { NOTE_NAMES } from "@/core/performance/music";
+import { METERS, TIMINGS } from "./BeatClock";
 import { CHORD_GESTURES } from "./handGesture";
 import { CHORD_FORMAT_IDS, CHORD_SCALE_IDS, PROGRESSION_IDS } from "./harmony";
-import { CHORD_LEADS, CHORDS_DEFAULTS } from "./settings";
+import { CHORD_HEIGHTS, CHORD_LEADS, CHORDS_DEFAULTS } from "./settings";
 
 const ROOTS = NOTE_NAMES.map((_, i) => i);
 
@@ -41,6 +42,28 @@ export function ChordsPanel() {
         options={CHORD_GESTURES}
         labelOf={(v) => t(`chords.gesture.${v}`)}
       />
+      <NumberRow {...row} k="chordsTempo" min={30} max={200} unit=" BPM" />
+      <ChoiceRow {...row} k="chordsMeter" options={METERS} labelOf={String} />
+      <ChoiceRow
+        {...row}
+        k="chordsTiming"
+        options={TIMINGS}
+        labelOf={(v) => t(`chords.timing.${v}`)}
+      />
+      <ChoiceRow
+        {...row}
+        k="chordsMelodyTiming"
+        options={TIMINGS}
+        labelOf={(v) => t(`chords.timing.${v}`)}
+      />
+      <Hint>{t("chords.timingHint")}</Hint>
+      <ChoiceRow
+        {...row}
+        k="chordsHeight"
+        options={CHORD_HEIGHTS}
+        labelOf={(v) => t(`chords.height.${v}`)}
+      />
+      <Hint>{t("chords.heightHint")}</Hint>
       <NumberRow {...row} k="chordsLevel" min={0} max={100} step={5} unit=" %" />
       <ChoiceRow
         {...row}
@@ -51,7 +74,6 @@ export function ChordsPanel() {
       <ToggleRow {...row} k="chordsFingers" />
       <Hint>{t("chords.fingersHint")}</Hint>
       <ToggleRow {...row} k="chordsRiffs" />
-      <NumberRow {...row} k="chordsTempo" min={30} max={200} unit=" BPM" />
       <NumberRow {...row} k="chordsMelodyLevel" min={0} max={100} step={5} unit=" %" />
     </>
   );

@@ -11,6 +11,7 @@ import {
   pitchDistance,
   readPitch,
   readVolume,
+  tuneNote,
   volumeDistance,
 } from "./mapping";
 import type { ThereminSettings } from "./settings";
@@ -48,6 +49,7 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
     this.model.group.visible = s.instrumentVisible;
     this.model.setPose(perf.instrument);
     this.model.setGuide(s.noteGuide, s.pitchReach / 100, tuning);
+    this.model.setHeight(perf.playback ? null : (perf.harmony?.height ?? null));
     this.model.update(
       perf.instrument,
       pitch ? pitchPoint(pitch) : null,
@@ -96,7 +98,8 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
       const tau = tuning.tuningGlide / 1000;
       const follow = perf.gain < 0.01 || tau <= 0 ? 1 : 1 - Math.exp(-dt / tau);
       const from = hzToMidi(perf.hz);
-      perf.hz = midiToHz(from + (reading.note - from) * follow);
+      const to = tuneNote(perf.harmony?.handNote ?? reading.raw, tuning, perf.harmony?.shift);
+      perf.hz = midiToHz(from + (to - from) * follow);
     }
     perf.reach = target;
     if (perf.harmony?.leadSilent) target = 0;

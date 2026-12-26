@@ -310,7 +310,20 @@
       "scale": "följer skalan",
       "free": "som stämningen",
       "silent": "tyst"
-    }
+    },
+    "timing": {
+      "off": "direkt",
+      "half": "halva slaget",
+      "beat": "slaget",
+      "bar": "takten"
+    },
+    "timingHint": "Håller takten åt dig: ett nytt ackord, eller en ny plats för handen, slår igenom på nästa slag eller takt, och det är var handen är just då som avgör. Den första tonen är första slaget.",
+    "height": {
+      "off": "ingenting",
+      "note": "thereminens ton",
+      "chord": "en ton i ackordet"
+    },
+    "heightHint": "Höj eller sänk handen vid staven för att flytta tonen till närmaste harmoniska ton uppåt eller nedåt. Ringarna på staven visar stegen, och den mittersta lämnar tonen som den är."
   },
   "keys": {
     "hint": "På ett datortangentbord är A till Ö de vita tangenterna och raden ovanför har de svarta. Z och X byter oktav.",
@@ -477,6 +490,10 @@
     "chordsFingers": "FINGERMELODIER",
     "chordsRiffs": "RIFF",
     "chordsTempo": "TEMPO",
+    "chordsMeter": "SLAG PER TAKT",
+    "chordsTiming": "ACKORD BYTS PÅ",
+    "chordsMelodyTiming": "MELODIER BYTS PÅ",
+    "chordsHeight": "HÖJDEN FLYTTAR",
     "chordsMelodyLevel": "MELODINS NIVÅ"
   },
   "apps": {
