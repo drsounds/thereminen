@@ -8,6 +8,8 @@ import { TONE_DEFAULTS, type ToneSettings } from "./settings";
 import { ToneVoice } from "./ToneVoice";
 
 const MAX_KEY_VOICES = 12;
+/** How much of the brightness is left when a body has its back to the camera. */
+const MUFFLED = 0.35;
 
 /** The oscillators: one voice for the theremin, one more for every held key. */
 export class ToneRuntime implements AppRuntime<ToneSettings> {
@@ -58,7 +60,8 @@ export class ToneRuntime implements AppRuntime<ToneSettings> {
     const { ctx } = this.app.rig;
     this.settings = s;
     const keys = pickSlice(KEYS_DEFAULTS, this.app.currentSettings());
-    const base = s.toneBrightness / 100;
+    const muffled = perf.hand("pitch") ? 0 : (perf.body?.muffled ?? 0);
+    const base = (s.toneBrightness / 100) * (1 - (1 - MUFFLED) * muffled);
     this.brightness = base + (1 - base) * (perf.mod("filter") ?? 0);
     const depth =
       s.vibratoDepth + (100 - Math.min(100, s.vibratoDepth)) * (perf.mod("vibrato") ?? 0);

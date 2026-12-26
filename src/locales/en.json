@@ -102,6 +102,10 @@
         "label": "CHORDS",
         "desc": "Chord progressions and finger melodies"
       },
+      "bodymin": {
+        "label": "BODYMIN",
+        "desc": "Play with your whole body: clean, walk, sit or turn"
+      },
       "gestures": {
         "label": "GESTURES",
         "desc": "Steer the sound by pinching and tilting"
@@ -326,6 +330,30 @@
     "heightHint": "Lift or lower the hand by the rod to move the note to the nearest harmonic note above or below. The rings on the rod show the steps; the middle one leaves it as it is.",
     "bendsHint": "In front of the camera, bend one finger of the hand by the rod to move its own note of the chord to the nearest one that fits: up, or down when the hand is low on the rod. The index finger has the lowest note. Straighten it and the note goes back."
   },
+  "bodymin": {
+    "hint": "Your whole body plays instead of your hands. Prop the device up and step back until all of you is in the picture.",
+    "cameraHint": "Turn on the camera to play with your whole body.",
+    "how": "Raise a hand for higher notes, reach down for lower ones. The more you move, the louder it gets, so clean, dance or walk around. Sitting or lying down plays an octave lower, and turning your back makes the sound darker.",
+    "chordHint": "Switch on the chords too. Until then your steps play notes.",
+    "steps": {
+      "note": "a note",
+      "chord": "the next chord",
+      "off": "nothing"
+    },
+    "status": {
+      "loading": "Loading body tracking…",
+      "failed": "Body tracking could not load. Your hands play instead.",
+      "nobody": "Nobody in the picture. Step in front of the camera.",
+      "legs": "Playing. Step back to get your legs in the picture too.",
+      "still": "Still",
+      "moving": "Moving",
+      "walking": "Walking",
+      "turned": "Turned away",
+      "bending": "Bending down",
+      "sitting": "Sitting",
+      "lying": "Lying down"
+    }
+  },
   "keys": {
     "hint": "On a computer keyboard, A to ; are the white keys and the row above has the black ones. Z and X change octave.",
     "screenAria": "Piano keys"
@@ -496,7 +524,15 @@
     "chordsTiming": "CHORDS CHANGE ON",
     "chordsMelodyTiming": "MELODIES CHANGE ON",
     "chordsHeight": "HEIGHT MOVES",
-    "chordsMelodyLevel": "MELODY LEVEL"
+    "chordsMelodyLevel": "MELODY LEVEL",
+    "bodyminOn": "PLAY WITH THE WHOLE BODY",
+    "bodyminSensitivity": "MOVEMENT SENSITIVITY",
+    "bodyminStill": "VOLUME WHEN STILL",
+    "bodyminSteps": "STEPS PLAY",
+    "bodyminStepLevel": "STEP LEVEL",
+    "bodyminPosture": "SITTING PLAYS LOWER",
+    "bodyminTurn": "TURNING AWAY SOFTENS",
+    "bodyminFigure": "GLOWING BODY"
   },
   "apps": {
     "hands": {
@@ -510,6 +546,10 @@
     "chords": {
       "name": "CHORDS",
       "desc": "Chords in a scale that a gesture moves on, and melodies with the fingers of the other hand."
+    },
+    "bodymin": {
+      "name": "BODYMIN",
+      "desc": "The whole body plays the theremin: cleaning, walking, sitting or turning."
     },
     "theremin": {
       "name": "THEREMIN",

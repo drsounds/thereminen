@@ -12,6 +12,8 @@ one hand sets the pitch while the other sets the volume. Runs in the browser and
   fit them with the fingers of the other hand. A clock keeps you in time: changes wait for the next
   half beat, beat or bar. Bending a finger moves its own note of the chord to one that fits, and
   raising or lowering the hand moves the theremin's note.
+- **Bodymin**: play with the whole body instead. Raise a hand for higher notes, move more for louder
+  ones, and let your steps play notes or change chords, while you clean, walk, sit or turn around.
 - **Keys**: play along on a computer keyboard or the piano on screen.
 - **Recording**: hand movements, keys, turned dials and the sound, and film if you want it.
   Replay takes, or export WAV, film, MIDI and JSON.

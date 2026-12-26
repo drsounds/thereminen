@@ -1,4 +1,12 @@
-import type { Hand, Harmony, InstrumentPose, ModTarget } from "./types";
+import type {
+  BodyLead,
+  CameraView,
+  Hand,
+  Harmony,
+  InstrumentPose,
+  ModTarget,
+  NoteSet,
+} from "./types";
 
 /**
  * What is being played right now. The theremin app writes pitch and loudness, gestures write the
@@ -20,6 +28,12 @@ export class Performance {
   handNote = 60;
   /** Set by the chords while they are on. */
   harmony: Harmony | null = null;
+  /** The notes the pitch is pulled to, the chord's while chords play. */
+  notes: NoteSet = { root: 0, steps: [0] };
+  /** Set while a whole body plays instead of the hands. */
+  body: BodyLead | null = null;
+  /** The camera picture; null while there is none. */
+  view: CameraView | null = null;
   instrument: InstrumentPose = { x: 0, y: 0, z: -0.5, scale: 1, flipped: false };
   /** True while a take is playing instead of the live hands. */
   playback = false;

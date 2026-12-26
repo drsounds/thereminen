@@ -7,23 +7,20 @@ export class HandTracker {
   private constructor(private readonly landmarker: HandLandmarker) {}
 
   static async create(): Promise<HandTracker> {
-    const { FilesetResolver, HandLandmarker } = await import("@mediapipe/tasks-vision");
-    const files = await FilesetResolver.forVisionTasks("/mediapipe");
-    const create = (delegate: "GPU" | "CPU") =>
-      HandLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetPath: "/models/hand_landmarker.task", delegate },
-        runningMode: "VIDEO",
-        numHands: 2,
-        minHandDetectionConfidence: 0.5,
-        minHandPresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5,
-      });
-    try {
-      return new HandTracker(await create("GPU"));
-    } catch (e) {
-      console.warn("[hands] no GPU delegate, using the CPU", e);
-      return new HandTracker(await create("CPU"));
-    }
+    const { HandLandmarker } = await import("@mediapipe/tasks-vision");
+    const { startTask } = await import("./visionTasks");
+    return new HandTracker(
+      await startTask((files, delegate) =>
+        HandLandmarker.createFromOptions(files, {
+          baseOptions: { modelAssetPath: "/models/hand_landmarker.task", delegate },
+          runningMode: "VIDEO",
+          numHands: 2,
+          minHandDetectionConfidence: 0.5,
+          minHandPresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5,
+        }),
+      ),
+    );
   }
 
   detect(video: HTMLVideoElement): HandLandmarkerResult {
