@@ -21,6 +21,7 @@ import {
   Hand,
   House,
   List,
+  ListMusic,
   Music,
   Palette,
   Piano,
@@ -61,6 +62,7 @@ export type SettingsGroupId =
   | "hands"
   | "instrument"
   | "tuning"
+  | "chords"
   | "gestures"
   | "keys"
   | "tone"
@@ -89,6 +91,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
   { id: "hands", category: "play", icon: Camera },
   { id: "instrument", category: "play", icon: RadioTower },
   { id: "tuning", category: "play", icon: Music },
+  { id: "chords", category: "play", icon: ListMusic },
   { id: "gestures", category: "play", icon: Hand },
   { id: "keys", category: "play", icon: Piano },
   { id: "tone", category: "sound", icon: AudioWaveform },

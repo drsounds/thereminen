@@ -16,6 +16,20 @@ export type Hand = {
   points: Vec3[];
   /** 0 (thumb and index finger apart) .. 1 (touching). */
   pinch: number;
+  /** A finger or the mouse on the screen, not a hand the camera sees. */
+  touch?: boolean;
+};
+
+/** Notes to pull the pitch to: steps in semitones above the root (0 = C). */
+export type NoteSet = { root: number; steps: readonly number[] };
+
+/** How chords change what the theremin plays. */
+export type Harmony = {
+  /** Null leaves the tuning alone. */
+  notes: NoteSet | null;
+  leadSilent: boolean;
+  /** The volume hand is busy with something else. */
+  fullVolume: boolean;
 };
 
 /** Where the instrument stands, and how big it is (1 = 0.42 m wide). */

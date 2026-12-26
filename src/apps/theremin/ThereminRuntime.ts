@@ -5,7 +5,14 @@ import { pickSlice } from "@/core/apps/settings";
 import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
 import { hzToMidi, midiToHz } from "@/core/performance/music";
 import type { InstrumentPose } from "@/core/performance/types";
-import { INSTRUMENT_WIDTH, pitchDistance, readPitch, readVolume, volumeDistance } from "./mapping";
+import {
+  INSTRUMENT_WIDTH,
+  type Tuning,
+  pitchDistance,
+  readPitch,
+  readVolume,
+  volumeDistance,
+} from "./mapping";
 import type { ThereminSettings } from "./settings";
 import { ThereminModel } from "./ThereminModel";
 
@@ -27,7 +34,10 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
   }
 
   frame({ performance: perf, camera, dt }: FrameContext, s: Readonly<ThereminSettings>) {
-    const tuning = pickSlice(TUNING_DEFAULTS, this.ctx.currentSettings());
+    const tuning: Tuning = {
+      ...pickSlice(TUNING_DEFAULTS, this.ctx.currentSettings()),
+      notes: perf.harmony?.notes,
+    };
     this.ctx.rig.setVolume((s.masterVolume / 100) ** 2);
     if (!perf.playback) {
       perf.instrument = poseIn(camera, s);
@@ -47,7 +57,7 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
   }
 
   shutdown() {
-    this.ctx.performance.gain = 0;
+    this.ctx.performance.gain = this.ctx.performance.reach = 0;
   }
 
   dispose() {
@@ -58,7 +68,7 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
   private play(
     perf: FrameContext["performance"],
     s: Readonly<ThereminSettings>,
-    tuning: typeof TUNING_DEFAULTS,
+    tuning: Tuning,
     dt: number,
   ) {
     const depth = s.depthInfluence / 100;
@@ -66,7 +76,9 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
     const volumeHand = perf.hand("volume");
 
     let volume: number;
-    if (volumeHand) {
+    if (perf.harmony?.fullVolume) {
+      volume = 1;
+    } else if (volumeHand) {
       const d = volumeDistance(palmPoint(volumeHand), perf.instrument, depth);
       volume = this.heldVolume = readVolume(d, s.volumeReach / 100);
     } else {
@@ -78,6 +90,7 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
       const d = pitchDistance(pitchPoint(pitchHand), perf.instrument, depth);
       const reading = readPitch(d, s.pitchReach / 100, tuning);
       const pinched = !s.pinchToPlay || pitchHand.pinch > 0.75;
+      perf.handNote = reading.raw;
       target = pinched ? volume * reading.presence : 0;
       // Out of silence a note starts where the hand is, instead of sliding there.
       const tau = tuning.tuningGlide / 1000;
@@ -85,6 +98,8 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
       const from = hzToMidi(perf.hz);
       perf.hz = midiToHz(from + (reading.note - from) * follow);
     }
+    perf.reach = target;
+    if (perf.harmony?.leadSilent) target = 0;
     perf.gain += (target - perf.gain) * (1 - Math.exp(-dt / 0.03));
     if (perf.gain < 1e-4) perf.gain = 0;
   }

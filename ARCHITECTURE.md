@@ -26,9 +26,13 @@ Each frame the apps run by the manifest's `order`, lowest first.
 1. **hands** reads the camera and writes the hands to `Performance`, in metres in front of the
    camera. Depth comes from how big the palm looks.
 2. **theremin** turns distances to the rod and the loop into `hz` and `gain`, using **tuning**.
-3. **gestures** turns pinches and tilts into modulations.
-4. **tone** and **grains** play `hz` and `gain`. **keys** sends notes through the `KeyBus`.
-5. **recorder** writes it all down, or during replay takes the place of the hands.
+3. **chords**, when on, steps through a scale's chords on a gesture of the pitch hand and reads the
+   volume hand's fingers as melodies (`harmony.ts`, `fingers.ts` and `ChordPlayer.ts` have no audio
+   or drawing). Its notes go through the `KeyBus`, so takes record them; `Performance.harmony` pulls
+   the theremin's voice to the chord.
+4. **gestures** turns pinches and tilts into modulations.
+5. **tone** and **grains** play `hz` and `gain`. **keys** sends notes through the `KeyBus`.
+6. **recorder** writes it all down, or during replay takes the place of the hands.
 
 Sound: sources → equalizer → impulse response → reverb → volume → limiter → speakers and recorder.
 

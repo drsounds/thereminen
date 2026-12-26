@@ -182,7 +182,7 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
   private readHands(frame: FrameContext, s: Readonly<HandsSettings>) {
     if (this.pointers.size > 0) {
       this.pointersWereDown = true;
-      this.setHands(this.pointerHands(frame), frame);
+      this.setHands(this.pointerHands(frame), frame, true);
       return;
     }
     if (this.pointersWereDown) {
@@ -213,16 +213,16 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
       return;
     }
     this.lastSeen = frame.time;
-    this.setHands(placed, frame, s.handSmoothing / 100);
+    this.setHands(placed, frame, false, s.handSmoothing / 100);
   }
 
-  private setHands(placed: Vec3[][], frame: FrameContext, smoothing = 0) {
+  private setHands(placed: Vec3[][], frame: FrameContext, touch: boolean, smoothing = 0) {
     const roles = assignRoles(placed, frame.performance.instrument, this.single);
     this.single = roles.length === 1 ? roles[0] : null;
     const hands: Hand[] = placed.slice(0, 2).map((raw, i) => {
       const role = roles[i];
       const points = this.smoothers[role].apply(raw, smoothing, frame.time);
-      return { role, points, pinch: pinchOf(points) };
+      return { role, points, pinch: pinchOf(points), touch };
     });
     frame.performance.setHands(hands);
   }

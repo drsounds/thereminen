@@ -1,5 +1,5 @@
 import { correctPitch, SCALES } from "@/core/performance/music";
-import type { InstrumentPose, Vec3 } from "@/core/performance/types";
+import type { InstrumentPose, NoteSet, Vec3 } from "@/core/performance/types";
 import type { TuningSettings } from "@/apps/tuning/settings";
 
 // How distance becomes sound. Pure functions; lengths in metres at instrument scale 1, measured
@@ -16,6 +16,22 @@ const PITCH_NEAR = 0.025;
 const VOLUME_NEAR = 0.035;
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+
+/** The tuning, or other notes to pull to while chords play. */
+export type Tuning = TuningSettings & { notes?: NoteSet | null };
+
+/** The notes there are to play. Pure tuning settings are read as they are. */
+export function notesOf(tuning: Tuning): NoteSet {
+  return (
+    tuning.notes ?? {
+      root: tuning.tuningRoot,
+      steps: SCALES[tuning.tuningScale] ?? SCALES.chromatic,
+    }
+  );
+}
+
+/** Chords pull at least this hard: a note beside them sounds wrong. */
+const CHORD_PULL = 0.9;
 
 /** A point in the instrument's own space (scale and left-handed mirroring undone). */
 function toLocal(p: Vec3, pose: InstrumentPose, depthInfluence: number): Vec3 {
@@ -43,24 +59,24 @@ export function volumeDistance(p: Vec3, pose: InstrumentPose, depthInfluence: nu
 export type PitchReading = {
   /** Fractional MIDI note. */
   note: number;
+  /** The same before it was pulled to the scale. */
+  raw: number;
   /** 1 inside the pitch field, fading to 0 just outside it. */
   presence: number;
 };
 
 /** Closer = higher, evenly spaced in semitones, then pulled to the scale. */
-export function readPitch(distance: number, reach: number, tuning: TuningSettings): PitchReading {
+export function readPitch(distance: number, reach: number, tuning: Tuning): PitchReading {
   const low = Math.min(tuning.tuningLow, tuning.tuningHigh);
   const high = Math.max(tuning.tuningLow, tuning.tuningHigh);
   const far = Math.max(PITCH_NEAR + 0.02, reach);
   const u = clamp01((distance - PITCH_NEAR) / (far - PITCH_NEAR));
-  const scale = SCALES[tuning.tuningScale] ?? SCALES.chromatic;
+  const { root, steps } = notesOf(tuning);
+  const pull = Math.max(tuning.tuningCorrection / 100, tuning.notes ? CHORD_PULL : 0);
+  const raw = high - u * (high - low);
   return {
-    note: correctPitch(
-      high - u * (high - low),
-      scale,
-      tuning.tuningRoot,
-      tuning.tuningCorrection / 100,
-    ),
+    note: correctPitch(raw, steps, root, pull),
+    raw,
     presence: 1 - clamp01((distance - far) / (far * 0.3)),
   };
 }

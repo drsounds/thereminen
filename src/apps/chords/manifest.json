@@ -1,0 +1,16 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "chords",
+  "name": "ACKORD",
+  "title": "Chords",
+  "version": "1.0.0",
+  "description": "Chord progressions in a scale: a gesture brings the next fitting chord, and the volume hand's fingers play melodies and riffs that follow it.",
+  "kind": "input",
+  "settingsGroup": "chords",
+  "defaultEnabled": true,
+  "dependencies": {
+    "hands": "^1.0.0",
+    "theremin": "^1.0.0"
+  },
+  "order": -40
+}
