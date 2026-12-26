@@ -25,6 +25,7 @@ import {
   Mic,
   Music,
   Palette,
+  PersonStanding,
   Piano,
   RadioTower,
   Save,
@@ -65,6 +66,7 @@ export type SettingsGroupId =
   | "tuning"
   | "chords"
   | "hum"
+  | "bodymin"
   | "gestures"
   | "keys"
   | "tone"
@@ -95,6 +97,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
   { id: "tuning", category: "play", icon: Music },
   { id: "chords", category: "play", icon: ListMusic },
   { id: "hum", category: "play", icon: Mic },
+  { id: "bodymin", category: "play", icon: PersonStanding },
   { id: "gestures", category: "play", icon: Hand },
   { id: "keys", category: "play", icon: Piano },
   { id: "tone", category: "sound", icon: AudioWaveform },

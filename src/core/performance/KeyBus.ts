@@ -1,4 +1,5 @@
-export type KeySource = "computer" | "screen" | "take" | "chord" | "melody" | "hum" | "song";
+export type KeySource =
+  "computer" | "screen" | "take" | "chord" | "melody" | "hum" | "song" | "step";
 export type KeyEvent = {
   type: "on" | "off";
   /** MIDI note number (60 = middle C). */

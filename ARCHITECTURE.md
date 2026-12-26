@@ -36,9 +36,14 @@ Each frame the apps run by the manifest's `order`, lowest first.
    `Song`. Both only suggest notes. `ChordPlayer` changes chord and note on the lines of the grid,
    keeps the order of a fixed progression, and pulls every note to the key; `compose.ts` puts a
    phrase on the set tempo, not the tempo on the phrase.
-4. **gestures** turns pinches and tilts into modulations.
-5. **tone** and **grains** play `hz` and `gain`. **keys** sends notes through the `KeyBus`.
-6. **recorder** writes it all down, or during replay takes the place of the hands.
+4. **bodymin**, when on, finds the whole body in the camera picture (`Performance.view`) and writes
+   what it plays to `Performance.body`; **hands** then rests, and **theremin** plays that on the next
+   frame. `BodyReader.ts` (landmarks to movement) and `BodyVoice.ts` (movement to sound) have no
+   audio or drawing, and are the same in Soarfulness apart from their imports. Steps go through the
+   `KeyBus`.
+5. **gestures** turns pinches and tilts into modulations.
+6. **tone** and **grains** play `hz` and `gain`. **keys** sends notes through the `KeyBus`.
+7. **recorder** writes it all down, or during replay takes the place of the hands.
 
 Sound: sources → equalizer → impulse response → reverb → volume → limiter → speakers and recorder.
 

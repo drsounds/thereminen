@@ -106,6 +106,10 @@
         "label": "HUMMING",
         "desc": "Hum chords, melodies and whole songs"
       },
+      "bodymin": {
+        "label": "BODYMIN",
+        "desc": "Play with your whole body: clean, walk, sit or turn"
+      },
       "gestures": {
         "label": "GESTURES",
         "desc": "Steer the sound by pinching and tilting"
@@ -377,6 +381,30 @@
       "stay": "kept where it is"
     }
   },
+  "bodymin": {
+    "hint": "Your whole body plays instead of your hands. Prop the device up and step back until all of you is in the picture.",
+    "cameraHint": "Turn on the camera to play with your whole body.",
+    "how": "Raise a hand for higher notes, reach down for lower ones. The more you move, the louder it gets, so clean, dance or walk around. Sitting or lying down plays an octave lower, and turning your back makes the sound darker.",
+    "chordHint": "Switch on the chords too. Until then your steps play notes.",
+    "steps": {
+      "note": "a note",
+      "chord": "the next chord",
+      "off": "nothing"
+    },
+    "status": {
+      "loading": "Loading body tracking…",
+      "failed": "Body tracking could not load. Your hands play instead.",
+      "nobody": "Nobody in the picture. Step in front of the camera.",
+      "legs": "Playing. Step back to get your legs in the picture too.",
+      "still": "Still",
+      "moving": "Moving",
+      "walking": "Walking",
+      "turned": "Turned away",
+      "bending": "Bending down",
+      "sitting": "Sitting",
+      "lying": "Lying down"
+    }
+  },
   "keys": {
     "hint": "On a computer keyboard, A to ; are the white keys and the row above has the black ones. Z and X change octave.",
     "screenAria": "Piano keys"
@@ -556,7 +584,15 @@
     "humLevel": "HUMMING LEVEL",
     "humKey": "HUMMED PHRASE IS",
     "humSensitivity": "MICROPHONE SENSITIVITY",
-    "humHeadphones": "HEADPHONES"
+    "humHeadphones": "HEADPHONES",
+    "bodyminOn": "PLAY WITH THE WHOLE BODY",
+    "bodyminSensitivity": "MOVEMENT SENSITIVITY",
+    "bodyminStill": "VOLUME WHEN STILL",
+    "bodyminSteps": "STEPS PLAY",
+    "bodyminStepLevel": "STEP LEVEL",
+    "bodyminPosture": "SITTING PLAYS LOWER",
+    "bodyminTurn": "TURNING AWAY SOFTENS",
+    "bodyminFigure": "GLOWING BODY"
   },
   "apps": {
     "hands": {
@@ -574,6 +610,10 @@
     "hum": {
       "name": "HUMMING",
       "desc": "Your voice picks chords, plays melodies and becomes songs, in time and in key."
+    },
+    "bodymin": {
+      "name": "BODYMIN",
+      "desc": "The whole body plays the theremin: cleaning, walking, sitting or turning."
     },
     "theremin": {
       "name": "THEREMIN",

@@ -106,6 +106,10 @@
         "label": "NYNNA",
         "desc": "Nynna ackord, melodier och hela låtar"
       },
+      "bodymin": {
+        "label": "BODYMIN",
+        "desc": "Spela med hela kroppen: städa, gå, sitt eller vänd dig"
+      },
       "gestures": {
         "label": "GESTER",
         "desc": "Styr ljudet genom att nypa och luta"
@@ -377,6 +381,30 @@
       "stay": "ligger kvar"
     }
   },
+  "bodymin": {
+    "hint": "Hela kroppen spelar i stället för händerna. Ställ upp enheten och backa tills hela du syns i bilden.",
+    "cameraHint": "Slå på kameran för att spela med hela kroppen.",
+    "how": "Lyft en hand för högre toner och sträck dig nedåt för lägre. Ju mer du rör dig, desto starkare låter det, så städa, dansa eller gå omkring. Sitter eller ligger du spelar det en oktav lägre, och med ryggen mot kameran blir klangen mörkare.",
+    "chordHint": "Slå på ackorden också. Tills dess spelar stegen toner.",
+    "steps": {
+      "note": "en ton",
+      "chord": "nästa ackord",
+      "off": "ingenting"
+    },
+    "status": {
+      "loading": "Laddar kroppsspårningen…",
+      "failed": "Kroppsspårningen kunde inte laddas. Händerna spelar i stället.",
+      "nobody": "Ingen i bilden. Ställ dig framför kameran.",
+      "legs": "Spelar. Backa så att benen också syns i bilden.",
+      "still": "Stilla",
+      "moving": "Rör sig",
+      "walking": "Går",
+      "turned": "Bortvänd",
+      "bending": "Böjer sig",
+      "sitting": "Sitter",
+      "lying": "Ligger"
+    }
+  },
   "keys": {
     "hint": "På ett datortangentbord är A till Ö de vita tangenterna och raden ovanför har de svarta. Z och X byter oktav.",
     "screenAria": "Pianotangenter"
@@ -556,7 +584,15 @@
     "humLevel": "NYNNANDETS NIVÅ",
     "humKey": "NYNNAD FRAS",
     "humSensitivity": "MIKROFONENS KÄNSLIGHET",
-    "humHeadphones": "HÖRLURAR"
+    "humHeadphones": "HÖRLURAR",
+    "bodyminOn": "SPELA MED HELA KROPPEN",
+    "bodyminSensitivity": "RÖRELSEKÄNSLIGHET",
+    "bodyminStill": "VOLYM NÄR DU ÄR STILLA",
+    "bodyminSteps": "STEG SPELAR",
+    "bodyminStepLevel": "STEGENS NIVÅ",
+    "bodyminPosture": "SITTANDE SPELAR LÄGRE",
+    "bodyminTurn": "BORTVÄND DÄMPAR",
+    "bodyminFigure": "LYSANDE KROPP"
   },
   "apps": {
     "hands": {
@@ -574,6 +610,10 @@
     "hum": {
       "name": "NYNNA",
       "desc": "Din röst väljer ackord, spelar melodier och blir låtar, i takt och i tonart."
+    },
+    "bodymin": {
+      "name": "BODYMIN",
+      "desc": "Hela kroppen spelar thereminen: när du städar, går, sitter eller vänder dig."
     },
     "theremin": {
       "name": "THEREMIN",

@@ -7,6 +7,8 @@ import { hzToMidi, midiToHz } from "@/core/performance/music";
 import type { InstrumentPose } from "@/core/performance/types";
 import {
   INSTRUMENT_WIDTH,
+  noteAtHeight,
+  notesOf,
   type Tuning,
   pitchDistance,
   readPitch,
@@ -19,7 +21,7 @@ import { ThereminModel } from "./ThereminModel";
 
 const RAD = Math.PI / 180;
 
-/** Turns hands near the antennas into pitch and loudness, and draws the instrument. */
+/** Turns hands near the antennas, or a whole body, into pitch and loudness, and draws the instrument. */
 export class ThereminRuntime implements AppRuntime<ThereminSettings> {
   private readonly model = new ThereminModel();
   private readonly lights = new THREE.Group();
@@ -39,6 +41,7 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
       ...pickSlice(TUNING_DEFAULTS, this.ctx.currentSettings()),
       notes: perf.harmony?.notes,
     };
+    perf.notes = notesOf(tuning);
     this.ctx.rig.setVolume((s.masterVolume / 100) ** 2);
     if (!perf.playback) {
       perf.instrument = poseIn(camera, s);
@@ -46,7 +49,9 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
     }
     const pitch = perf.hand("pitch");
     const volume = perf.hand("volume");
-    this.model.group.visible = s.instrumentVisible;
+    // A whole body plays without the instrument, unless a finger reaches for it.
+    const reached = !perf.body || perf.hands.length > 0;
+    this.model.group.visible = s.instrumentVisible && reached;
     this.model.setPose(perf.instrument);
     this.model.setGuide(s.noteGuide, s.pitchReach / 100, tuning);
     this.model.setHeight(perf.playback ? null : (perf.harmony?.height ?? null));
@@ -94,11 +99,16 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
       const pinched = !s.pinchToPlay || pitchHand.pinch > 0.75;
       perf.handNote = reading.raw;
       target = pinched ? volume * reading.presence : 0;
+    } else if (perf.body) {
+      perf.handNote = noteAtHeight(perf.body.height, tuning) + perf.body.shift;
+      target = perf.body.volume;
+    }
+    if (pitchHand || perf.body) {
       // Out of silence a note starts where the hand is, instead of sliding there.
       const tau = tuning.tuningGlide / 1000;
       const follow = perf.gain < 0.01 || tau <= 0 ? 1 : 1 - Math.exp(-dt / tau);
       const from = hzToMidi(perf.hz);
-      const to = tuneNote(perf.harmony?.handNote ?? reading.raw, tuning, perf.harmony?.shift);
+      const to = tuneNote(perf.harmony?.handNote ?? perf.handNote, tuning, perf.harmony?.shift);
       perf.hz = midiToHz(from + (to - from) * follow);
     }
     perf.reach = target;

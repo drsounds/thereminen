@@ -1,0 +1,17 @@
+{
+  "$schema": "../../core/apps/manifest.schema.json",
+  "id": "bodymin",
+  "name": "BODYMIN",
+  "title": "Bodymin",
+  "version": "1.0.0",
+  "description": "Plays the theremin with the whole body: cleaning, walking, sitting down or turning around. Pose tracking (MediaPipe) runs on the device.",
+  "kind": "input",
+  "settingsGroup": "bodymin",
+  "defaultEnabled": true,
+  "dependencies": {
+    "chords": "^1.0.0",
+    "hands": "^1.0.0",
+    "theremin": "^1.0.0"
+  },
+  "order": -35
+}
