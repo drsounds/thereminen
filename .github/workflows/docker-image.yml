@@ -114,7 +114,7 @@ jobs:
           push: true
           sbom: true
           provenance: mode=max
-          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:build-${{ github.run_id }}-${{ github.run_attempt }}
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:build-${{ github.run_id }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
           cache-from: type=gha
@@ -158,7 +158,7 @@ jobs:
       - name: Resolve built image digest
         id: digest
         env:
-          BUILT: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:build-${{ github.run_id }}-${{ github.run_attempt }}
+          BUILT: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:build-${{ github.run_id }}
         run: |
           set -eu
           digest=$(docker buildx imagetools inspect "$BUILT" --format '{{json .Manifest}}' | jq -r .digest)
