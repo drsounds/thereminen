@@ -71,6 +71,8 @@ export function ChordsPanel() {
         options={CHORD_LEADS}
         labelOf={(v) => t(`chords.lead.${v}`)}
       />
+      <ToggleRow {...row} k="chordsBends" />
+      <Hint>{t("chords.bendsHint")}</Hint>
       <ToggleRow {...row} k="chordsFingers" />
       <Hint>{t("chords.fingersHint")}</Hint>
       <ToggleRow {...row} k="chordsRiffs" />

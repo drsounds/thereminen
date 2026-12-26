@@ -10,7 +10,8 @@ one hand sets the pitch while the other sets the volume. Runs in the browser and
 - **Effects**: five-band equalizer, impulse response (noise or any sample) and reverb.
 - **Chords**: step through the chords of a scale with a gesture, and play melodies and riffs that
   fit them with the fingers of the other hand. A clock keeps you in time: changes wait for the next
-  half beat, beat or bar. Raising or lowering the hand moves a note to the next one that fits.
+  half beat, beat or bar. Bending a finger moves its own note of the chord to one that fits, and
+  raising or lowering the hand moves the theremin's note.
 - **Keys**: play along on a computer keyboard or the piano on screen.
 - **Recording**: hand movements, keys, turned dials and the sound, and film if you want it.
   Replay takes, or export WAV, film, MIDI and JSON.
