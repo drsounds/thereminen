@@ -67,6 +67,15 @@ registerRoute(
   }),
 );
 
+// Basic Pitch's model (apps/hum) is fetched by its worker, so it has no `request.destination`.
+registerRoute(
+  ({ sameOrigin, url }) => sameOrigin && /^\/assets\/.+\.(bin|json)$/.test(url.pathname),
+  new CacheFirst({
+    cacheName: "thereminen-assets",
+    plugins: [new ExpirationPlugin({ maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 })],
+  }),
+);
+
 // The hand tracker (MediaPipe's WASM and model, ~20 MB) is too big to precache for every
 // visitor. It is cached the first time the camera starts, and works offline from then on.
 registerRoute(

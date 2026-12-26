@@ -102,6 +102,10 @@
         "label": "ACKORD",
         "desc": "Ackordföljder och fingermelodier"
       },
+      "hum": {
+        "label": "NYNNA",
+        "desc": "Nynna ackord, melodier och hela låtar"
+      },
       "gestures": {
         "label": "GESTER",
         "desc": "Styr ljudet genom att nypa och luta"
@@ -326,6 +330,53 @@
     "heightHint": "Höj eller sänk handen vid staven för att flytta tonen till närmaste harmoniska ton uppåt eller nedåt. Ringarna på staven visar stegen, och den mittersta lämnar tonen som den är.",
     "bendsHint": "Framför kameran: böj ett finger på handen vid staven för att flytta fingrets egen ton i ackordet till närmaste ton som passar, uppåt eller, när handen är lågt vid staven, nedåt. Pekfingret har den lägsta tonen. Räta ut fingret så går tonen tillbaka."
   },
+  "hum": {
+    "hint": "Nynna, så spelar din röst med: tonhöjden väljer ackord som innehåller tonen, och spelas som en melodi. Båda håller takten och tonarten du ställt in under Ackord. Ljudet lämnar aldrig enheten.",
+    "chordsOff": "Nynnandet behöver ackord. Slå på dem",
+    "phraseHint": "Tryck på den röda pricken, nynna en hel fras och tryck igen. Basic Pitch skriver ner den på enheten, och den kommer tillbaka som en låt med ackord, i takt och i tonart, som du kan spela theremin till.",
+    "headphonesHint": "Hörlurar följer rösten bäst. Utan dem sorterar mikrofonen bort det högtalarna spelar.",
+    "listening": "Nynna…",
+    "recording": "Spelar in, {{seconds}} s",
+    "thinking": "Skriver ner, {{percent}} %",
+    "empty": "Inga toner hördes. Försök igen, lite starkare.",
+    "failed": "Det gick inte. Försök igen.",
+    "record": "Nynna en fras",
+    "stop": "Avsluta frasen",
+    "play": "Spela låten",
+    "pause": "Stoppa låten",
+    "clear": "Ta bort låten",
+    "mic": {
+      "starting": "Startar mikrofonen…",
+      "denied": "Mikrofonen är inte tillåten. Tillåt den i webbläsarens eller telefonens inställningar.",
+      "missing": "Ingen mikrofon hittades",
+      "busy": "Något annat använder mikrofonen. Slå av och på nynnandet igen.",
+      "insecure": "Mikrofonen kräver en säker sida (https)",
+      "failed": "Mikrofonen kunde inte starta"
+    },
+    "roleValue": {
+      "both": "ackord och melodi",
+      "chords": "ackord",
+      "melody": "melodi"
+    },
+    "snapValue": {
+      "chord": "ackordet",
+      "scale": "skalan",
+      "off": "närmaste ton"
+    },
+    "intervalValue": {
+      "0": "ingen",
+      "2": "en ters över",
+      "4": "en kvint över",
+      "5": "en sext över",
+      "7": "en oktav över",
+      "-2": "en ters under",
+      "-5": "en sext under"
+    },
+    "keyValue": {
+      "move": "flyttas till tonarten",
+      "stay": "ligger kvar"
+    }
+  },
   "keys": {
     "hint": "På ett datortangentbord är A till Ö de vita tangenterna och raden ovanför har de svarta. Z och X byter oktav.",
     "screenAria": "Pianotangenter"
@@ -496,7 +547,16 @@
     "chordsTiming": "ACKORD BYTS PÅ",
     "chordsMelodyTiming": "MELODIER BYTS PÅ",
     "chordsHeight": "HÖJDEN FLYTTAR",
-    "chordsMelodyLevel": "MELODINS NIVÅ"
+    "chordsMelodyLevel": "MELODINS NIVÅ",
+    "humOn": "NYNNA",
+    "humRole": "NYNNANDET SPELAR",
+    "humSnap": "NYNNANDET FÖLJER",
+    "humInterval": "ANDRA STÄMMA",
+    "humOctave": "OKTAVER UPP",
+    "humLevel": "NYNNANDETS NIVÅ",
+    "humKey": "NYNNAD FRAS",
+    "humSensitivity": "MIKROFONENS KÄNSLIGHET",
+    "humHeadphones": "HÖRLURAR"
   },
   "apps": {
     "hands": {
@@ -510,6 +570,10 @@
     "chords": {
       "name": "ACKORD",
       "desc": "Ackord i en skala som en gest för vidare, och melodier med den andra handens fingrar."
+    },
+    "hum": {
+      "name": "NYNNA",
+      "desc": "Din röst väljer ackord, spelar melodier och blir låtar, i takt och i tonart."
     },
     "theremin": {
       "name": "THEREMIN",

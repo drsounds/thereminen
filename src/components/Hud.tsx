@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ChordDisplay } from "@/apps/chords/ChordDisplay";
 import { HANDS_DEFAULTS } from "@/apps/hands/settings";
+import { HumDisplay } from "@/apps/hum/HumDisplay";
 import { ScreenKeys } from "@/apps/keys/ScreenKeys";
 import { clock } from "@/apps/recorder/RecorderPanel";
 import { RECORDER_DEFAULTS } from "@/apps/recorder/settings";
@@ -152,6 +153,7 @@ export function Hud({ studio }: { studio: Studio }) {
       {!settingsOpen && <Messages studio={studio} />}
 
       <div className="flex flex-col items-center gap-3">
+        <HumDisplay />
         <ChordDisplay />
         <div className="flex items-center gap-3">
           {recorderOn && <RecordButton />}

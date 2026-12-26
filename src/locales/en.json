@@ -102,6 +102,10 @@
         "label": "CHORDS",
         "desc": "Chord progressions and finger melodies"
       },
+      "hum": {
+        "label": "HUMMING",
+        "desc": "Hum chords, melodies and whole songs"
+      },
       "gestures": {
         "label": "GESTURES",
         "desc": "Steer the sound by pinching and tilting"
@@ -326,6 +330,53 @@
     "heightHint": "Lift or lower the hand by the rod to move the note to the nearest harmonic note above or below. The rings on the rod show the steps; the middle one leaves it as it is.",
     "bendsHint": "In front of the camera, bend one finger of the hand by the rod to move its own note of the chord to the nearest one that fits: up, or down when the hand is low on the rod. The index finger has the lowest note. Straighten it and the note goes back."
   },
+  "hum": {
+    "hint": "Hum, and your voice joins in: its pitch picks chords that hold the note, and plays along as a melody. Both keep to the beat and the key set under Chords. The sound never leaves this device.",
+    "chordsOff": "Humming needs chords. Turn them on",
+    "phraseHint": "Press the red dot, hum a whole phrase and press again. Basic Pitch writes it down on this device, and it comes back as a song with chords, in time and in key, that you can play the theremin over.",
+    "headphonesHint": "Headphones follow a voice best. Without them the microphone leaves out what the speakers play.",
+    "listening": "Hum…",
+    "recording": "Recording, {{seconds}} s",
+    "thinking": "Writing it down, {{percent}} %",
+    "empty": "No notes heard. Try again, a little louder.",
+    "failed": "That didn't work. Try again.",
+    "record": "Hum a phrase",
+    "stop": "Finish the phrase",
+    "play": "Play the song",
+    "pause": "Stop the song",
+    "clear": "Delete the song",
+    "mic": {
+      "starting": "Starting the microphone…",
+      "denied": "The microphone isn't allowed. Allow it in the browser's or the phone's settings.",
+      "missing": "No microphone found",
+      "busy": "Something else is using the microphone. Turn humming off and on again.",
+      "insecure": "The microphone needs a secure (https) page",
+      "failed": "The microphone could not start"
+    },
+    "roleValue": {
+      "both": "chords and melody",
+      "chords": "chords",
+      "melody": "melody"
+    },
+    "snapValue": {
+      "chord": "the chord",
+      "scale": "the scale",
+      "off": "the nearest note"
+    },
+    "intervalValue": {
+      "0": "none",
+      "2": "a third above",
+      "4": "a fifth above",
+      "5": "a sixth above",
+      "7": "an octave above",
+      "-2": "a third below",
+      "-5": "a sixth below"
+    },
+    "keyValue": {
+      "move": "moved to the key",
+      "stay": "kept where it is"
+    }
+  },
   "keys": {
     "hint": "On a computer keyboard, A to ; are the white keys and the row above has the black ones. Z and X change octave.",
     "screenAria": "Piano keys"
@@ -496,7 +547,16 @@
     "chordsTiming": "CHORDS CHANGE ON",
     "chordsMelodyTiming": "MELODIES CHANGE ON",
     "chordsHeight": "HEIGHT MOVES",
-    "chordsMelodyLevel": "MELODY LEVEL"
+    "chordsMelodyLevel": "MELODY LEVEL",
+    "humOn": "HUMMING",
+    "humRole": "HUMMING PLAYS",
+    "humSnap": "HUMMING FOLLOWS",
+    "humInterval": "SECOND VOICE",
+    "humOctave": "OCTAVES UP",
+    "humLevel": "HUMMING LEVEL",
+    "humKey": "HUMMED PHRASE IS",
+    "humSensitivity": "MICROPHONE SENSITIVITY",
+    "humHeadphones": "HEADPHONES"
   },
   "apps": {
     "hands": {
@@ -510,6 +570,10 @@
     "chords": {
       "name": "CHORDS",
       "desc": "Chords in a scale that a gesture moves on, and melodies with the fingers of the other hand."
+    },
+    "hum": {
+      "name": "HUMMING",
+      "desc": "Your voice picks chords, plays melodies and becomes songs, in time and in key."
     },
     "theremin": {
       "name": "THEREMIN",

@@ -47,8 +47,13 @@ const baseConfig = defineConfig({
         outDir: ".output/public",
         injectManifest: {
           maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-          // The hand tracker is cached on first use instead (src/sw.ts).
-          globIgnores: ["**/node_modules/**/*", "mediapipe/**", "models/**"],
+          // The hand tracker and Basic Pitch are cached on first use instead (src/sw.ts).
+          globIgnores: [
+            "**/node_modules/**/*",
+            "mediapipe/**",
+            "models/**",
+            "**/basicPitchWorker-*.js",
+          ],
         },
         manifest: {
           name: "Thereminen",
