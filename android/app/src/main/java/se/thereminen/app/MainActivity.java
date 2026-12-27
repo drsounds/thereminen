@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LiveUpdatePlugin.class);
         registerPlugin(AppLinksPlugin.class);
         registerPlugin(DeviceFilesPlugin.class);
+        registerPlugin(RoamingBodyPlugin.class);
         // Picks which web bundle the Bridge is about to serve (a downloaded live update, or the
         // one inside the APK) — must run before super.onCreate() starts the Bridge. See
         // CAPACITOR_APP.md's "Live updates".

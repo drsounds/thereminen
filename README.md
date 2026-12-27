@@ -4,7 +4,9 @@ Play a theremin in the air. The camera sees your hands, a 3D theremin stands in 
 one hand sets the pitch while the other sets the volume. Runs in the browser and as an Android app
 (`se.thereminen.app`). Site: https://thereminen.app.spacify.se
 
-- **Hands**: MediaPipe hand tracking, on the device. Without a camera, play by touch or mouse.
+- **Hands**: in the Android app, the [Roaming](https://github.com/drsounds/roaming-android-app) app
+  follows them with its fast native tracking. The legacy mode, and the only one in a browser, is
+  MediaPipe hand tracking in the page. Both run on the device. Without a camera, play by touch or mouse.
 - **Sound**: Web Audio synthesis: an oscillator voice, plus a granular voice that plays short
   samples you upload (kept in the browser's own storage).
 - **Effects**: five-band equalizer, impulse response (noise or any sample) and reverb.
@@ -17,7 +19,8 @@ one hand sets the pitch while the other sets the volume. Runs in the browser and
   Record a hummed phrase and [Basic Pitch](https://github.com/spotify/basic-pitch) writes it down on
   the device; it comes back as a looping song with chords to play over.
 - **Bodymin**: play with the whole body instead. Raise a hand for higher notes, move more for louder
-  ones, and let your steps play notes or change chords, while you clean, walk, sit or turn around.
+  ones, and let your steps play notes or change chords, while you clean, walk, sit or turn around. With Roaming, steps
+  and movements also play with the phone in a pocket.
 - **Keys**: play along on a computer keyboard or the piano on screen.
 - **Recording**: hand movements, keys, turned dials and the sound, and film if you want it.
   Replay takes, or export WAV, film, MIDI and JSON.

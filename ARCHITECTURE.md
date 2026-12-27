@@ -23,8 +23,9 @@ Each frame the apps run by the manifest's `order`, lowest first.
 
 `src/studio/Studio.ts` owns the 3D scene, the audio and the loop.
 
-1. **hands** reads the camera and writes the hands to `Performance`, in metres in front of the
-   camera. Depth comes from how big the palm looks.
+1. **hands** writes the hands to `Performance`, in metres in front of the camera. They come from the
+   Roaming app (`RoamingFeed.ts`, Android only; what it sees is in `Performance.roaming`), or in the
+   legacy mode from the camera and MediaPipe model in here. Depth comes from how big the palm looks.
 2. **theremin** turns distances to the rod and the loop into `hz` and `gain`, using **tuning**.
 3. **chords**, when on, steps through a scale's chords on a gesture of the pitch hand and reads the
    volume hand's fingers as melodies (`harmony.ts`, `fingers.ts` and `ChordPlayer.ts` have no audio
@@ -36,7 +37,8 @@ Each frame the apps run by the manifest's `order`, lowest first.
    `Song`. Both only suggest notes. `ChordPlayer` changes chord and note on the lines of the grid,
    keeps the order of a fixed progression, and pulls every note to the key; `compose.ts` puts a
    phrase on the set tempo, not the tempo on the phrase.
-4. **bodymin**, when on, finds the whole body in the camera picture (`Performance.view`) and writes
+4. **bodymin**, when on, finds the whole body in the camera picture (`Performance.view`), or takes
+   what Roaming saw or felt (`Performance.roaming`, `MovementReader.ts` for steps and movements), and writes
    what it plays to `Performance.body`; **hands** then rests, and **theremin** plays that on the next
    frame. `BodyReader.ts` (landmarks to movement) and `BodyVoice.ts` (movement to sound) have no
    audio or drawing, and are the same in Soarfulness apart from their imports. Steps go through the

@@ -1,19 +1,30 @@
 import * as THREE from "three";
 import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
-import type { CameraView, Hand, HandRole, Vec3 } from "@/core/performance/types";
+import type {
+  CameraView,
+  Hand,
+  HandRole,
+  PictureFrame,
+  RoamingFrame,
+  RoamingLink,
+  Vec3,
+} from "@/core/performance/types";
 import { Camera, CameraError, type CameraProblem } from "./Camera";
 import { HandSmoother } from "./HandSmoother";
 import { HandTracker } from "./HandTracker";
 import { HandsMesh } from "./HandsMesh";
 import { assignRoles, coverFov, pinchOf, placeHand, pointerHand } from "./handSpace";
-import type { HandsSettings } from "./settings";
+import { RoamingFeed, roamingPicture } from "./RoamingFeed";
+import { sourceOf, type HandsSettings } from "./settings";
 
 export type CameraStatus =
   | { state: "off" }
   | { state: "starting" }
   /** `tracking` is false while the hand model is still loading, or when it couldn't load. */
   | { state: "on"; tracking: boolean; trackerFailed: boolean }
-  | { state: "error"; problem: CameraProblem };
+  | { state: "error"; problem: CameraProblem }
+  /** The Roaming app watches instead of the camera in here. */
+  | { state: "roaming"; link: RoamingLink };
 
 /** Keeps playing through this many seconds of lost tracking (a blurred frame or two). */
 const HOLD_SECONDS = 0.15;
@@ -32,7 +43,10 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private readonly ray = new THREE.Vector3();
   private camera: Camera | null = null;
-  private openedFacing: HandsSettings["cameraFacing"] | null = null;
+  /** What was asked for, also while it opens or after it failed. */
+  private opened: HandsSettings["cameraFacing"] | "roaming" | null = null;
+  private roaming: RoamingFeed | null = null;
+  private roamingSeen: RoamingFrame | null = null;
   private texture: THREE.VideoTexture | null = null;
   private readonly backdrop = backdropTexture();
   private tracker: HandTracker | null = null;
@@ -62,10 +76,18 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
     };
   };
 
-  async openCamera(facing: HandsSettings["cameraFacing"]) {
-    this.closeCamera();
+  /** Starts whatever is set to watch the hands. */
+  open(s: Pick<HandsSettings, "handSource" | "cameraFacing">) {
+    if (sourceOf(s) === "camera") return void this.openCamera(s.cameraFacing);
+    this.close();
+    this.opened = "roaming";
+    this.roaming = new RoamingFeed((link) => this.setStatus({ state: "roaming", link }));
+  }
+
+  private async openCamera(facing: HandsSettings["cameraFacing"]) {
+    this.close();
     const session = this.session;
-    this.openedFacing = facing;
+    this.opened = facing;
     this.setStatus({ state: "starting" });
     let camera: Camera;
     try {
@@ -98,9 +120,13 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
     if (session === this.session) this.setCameraOn(!this.tracker);
   }
 
-  closeCamera() {
+  close() {
     this.session++;
-    this.openedFacing = null;
+    this.opened = null;
+    this.roaming?.close();
+    this.roaming = null;
+    this.roamingSeen = null;
+    this.ctx.performance.roaming = null;
     this.camera?.close();
     this.camera = null;
     this.texture?.dispose();
@@ -115,11 +141,18 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
   frame(frame: FrameContext, s: Readonly<HandsSettings>) {
     const { camera } = this;
     if (camera && !camera.live) {
-      this.closeCamera();
+      this.close();
       this.setStatus({ state: "error", problem: "busy" });
-    } else if (this.openedFacing && this.openedFacing !== s.cameraFacing) {
-      if (this.status.state !== "starting") void this.openCamera(s.cameraFacing);
+    } else if (this.opened && !frame.performance.playback) {
+      // Not while a take plays: that brings the settings it was recorded with.
+      const wanted = sourceOf(s) === "roaming" ? "roaming" : s.cameraFacing;
+      if (this.opened !== wanted && this.status.state !== "starting") this.open(s);
     }
+    frame.performance.roaming = this.roaming && {
+      frame: this.roaming.latest(),
+      moves: this.roaming.takeMoves(),
+      picture: roamingPicture(this.ctx.canvas.clientHeight > this.ctx.canvas.clientWidth),
+    };
     this.frameView(frame.camera, s);
     frame.performance.view = this.view(s);
     if (!frame.performance.playback) this.readHands(frame, s);
@@ -132,7 +165,7 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
 
   dispose() {
     this.disposed = true;
-    this.closeCamera();
+    this.close();
     this.ctx.canvas.removeEventListener("pointerdown", this.onPointer);
     this.ctx.canvas.removeEventListener("pointermove", this.onPointer);
     window.removeEventListener("pointerup", this.onPointerEnd);
@@ -165,12 +198,15 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
     const { clientWidth: width, clientHeight: height } = this.ctx.canvas;
     if (!width || !height) return;
     const video = this.camera?.video;
-    const source = video?.videoWidth
-      ? { width: video.videoWidth, height: video.videoHeight }
-      : height > width
-        ? { width: VIRTUAL_VIDEO.height, height: VIRTUAL_VIDEO.width }
-        : VIRTUAL_VIDEO;
-    const fov = coverFov(source, { width, height }, s.cameraFov);
+    const seen: PictureFrame | undefined = this.ctx.performance.roaming?.picture;
+    const source =
+      seen ??
+      (video?.videoWidth
+        ? { width: video.videoWidth, height: video.videoHeight }
+        : height > width
+          ? { width: VIRTUAL_VIDEO.height, height: VIRTUAL_VIDEO.width }
+          : VIRTUAL_VIDEO);
+    const fov = coverFov(source, { width, height }, seen?.fov ?? s.cameraFov);
     const aspect = width / height;
     if (Math.abs(view.fov - fov) > 0.01 || Math.abs(view.aspect - aspect) > 0.001) {
       view.fov = fov;
@@ -200,6 +236,8 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
     }
     // The whole body plays: its hands are too small to track, and it takes the time instead.
     if (frame.performance.body) return this.dropHands();
+    const { roaming } = frame.performance;
+    if (roaming) return this.readRoaming(roaming.frame, frame);
     const video = this.camera?.video;
     if (!video || !this.tracker || video.readyState < 2) return;
     if (video.currentTime === this.lastVideoTime) return;
@@ -225,6 +263,14 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
     }
     this.lastSeen = frame.time;
     this.setHands(placed, frame, false, s.handSmoothing / 100);
+  }
+
+  /** Roaming has already placed and smoothed the hands, and held them through a blurred picture. */
+  private readRoaming(seen: RoamingFrame | null, frame: FrameContext) {
+    if (!seen?.hands.length) return this.dropHands();
+    if (seen === this.roamingSeen && frame.performance.hands.length > 0) return;
+    this.roamingSeen = seen;
+    this.setHands(seen.hands, frame, false);
   }
 
   private setHands(placed: Vec3[][], frame: FrameContext, touch: boolean, smoothing = 0) {

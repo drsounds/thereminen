@@ -11,6 +11,14 @@ bunx cap sync android
 cd android && ./gradlew assembleDebug     # needs JDK 21 and Android SDK 36
 ```
 
+## Playing with Roaming
+
+`RoamingBodyPlugin.java` binds to the motion service of the
+[Roaming](https://github.com/drsounds/roaming-android-app) app and passes on the hands, body, steps
+and movements it follows. The service sends the same as Roaming's broadcasts, without their queue.
+The user starts the tracking in Roaming, with "Body and finger tracking" on. An APK without the
+plugin, and a browser, use the legacy mode: the camera and models in the page.
+
 ## Live updates
 
 The app updates its web part from the site, without a new APK:

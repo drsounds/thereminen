@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { focalPixels } from "@/apps/hands/handSpace";
-import type { CameraView } from "@/core/performance/types";
+import type { PictureFrame } from "@/core/performance/types";
 import type { Landmark } from "./BodyReader";
 
 const BONES: readonly (readonly [number, number])[] = [
@@ -61,7 +61,7 @@ export class BodyMesh {
       (m.material as THREE.MeshBasicMaterial).opacity = 0.35 + gain * 0.6;
   }
 
-  update(points: readonly Landmark[] | null, view: CameraView | null) {
+  update(points: readonly Landmark[] | null, view: PictureFrame | null) {
     let joint = 0;
     let bone = 0;
     if (points && view) {

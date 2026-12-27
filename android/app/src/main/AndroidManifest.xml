@@ -53,4 +53,9 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
+    <!-- Android 11+ package visibility: lets RoamingBodyPlugin find the Roaming app. -->
+    <queries>
+        <package android:name="se.spacify.app.roaming" />
+    </queries>
 </manifest>
