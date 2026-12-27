@@ -6,6 +6,7 @@ import {
   Circle,
   Maximize,
   Minimize,
+  PersonStanding,
   Piano,
   Settings,
   Square,
@@ -16,7 +17,8 @@ import {
 import { BodyminDisplay } from "@/apps/bodymin/BodyminDisplay";
 import { useBodyminStatus } from "@/apps/bodymin/bodyminLink";
 import { ChordDisplay } from "@/apps/chords/ChordDisplay";
-import { HANDS_DEFAULTS } from "@/apps/hands/settings";
+import { openRoaming } from "@/apps/hands/RoamingFeed";
+import { HANDS_DEFAULTS, sourceOf } from "@/apps/hands/settings";
 import { HumDisplay } from "@/apps/hum/HumDisplay";
 import { ScreenKeys } from "@/apps/keys/ScreenKeys";
 import { clock } from "@/apps/recorder/RecorderPanel";
@@ -27,7 +29,7 @@ import { useSettings } from "@/core/apps/settings";
 import { useAppEnabled } from "@/core/apps/useAppFlags";
 import { hzToMidi, noteName } from "@/core/performance/music";
 import type { Studio } from "@/studio/Studio";
-import { useCamera, useRecorder } from "@/studio/studioStore";
+import { isWatching, useCamera, useRecorder } from "@/studio/studioStore";
 import { Capacitor } from "@capacitor/core";
 
 const ICON = { className: "h-5 w-5", strokeWidth: 1.6 };
@@ -70,7 +72,8 @@ export function Hud({ studio }: { studio: Studio }) {
   const { hands: handsRuntime, status } = useCamera();
   const keysOn = useAppEnabled(appFlags, "keys");
   const recorderOn = useAppEnabled(appFlags, "recorder");
-  const cameraOn = status.state === "on" || status.state === "starting";
+  const roaming = sourceOf(hands) === "roaming";
+  const watching = isWatching(status);
 
   useEffect(() => studio.rig.setMuted(muted), [studio, muted]);
   useEffect(() => {
@@ -109,16 +112,27 @@ export function Hud({ studio }: { studio: Studio }) {
             {muted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />}
           </RoundButton>
           <RoundButton
-            label={cameraOn ? t("camera.turnOff") : t("camera.turnOn")}
-            onClick={() =>
-              cameraOn
-                ? handsRuntime?.closeCamera()
-                : void handsRuntime?.openCamera(hands.cameraFacing)
+            label={
+              roaming
+                ? watching
+                  ? t("roaming.turnOff")
+                  : t("roaming.turnOn")
+                : watching
+                  ? t("camera.turnOff")
+                  : t("camera.turnOn")
             }
+            active={roaming && watching}
+            onClick={() => (watching ? handsRuntime?.close() : handsRuntime?.open(hands))}
           >
-            {cameraOn ? <Camera {...ICON} /> : <CameraOff {...ICON} />}
+            {roaming ? (
+              <PersonStanding {...ICON} />
+            ) : watching ? (
+              <Camera {...ICON} />
+            ) : (
+              <CameraOff {...ICON} />
+            )}
           </RoundButton>
-          {cameraOn && (
+          {watching && !roaming && (
             <RoundButton
               label={t("hud.flipCamera")}
               onClick={() =>
@@ -273,6 +287,9 @@ function RecordButton() {
   );
 }
 
+/** What the user can set right in Roaming. */
+const NEEDS_ROAMING = new Set(["stopped", "waiting"]);
+
 /** One line in the middle of the view: what is wrong, or what to do next. */
 function Messages({ studio }: { studio: Studio }) {
   const { t } = useTranslation();
@@ -297,27 +314,45 @@ function Messages({ studio }: { studio: Studio }) {
     return () => window.clearInterval(id);
   }, [studio, played]);
 
+  // What keeps Roaming from playing. A whole body also plays without a picture, from steps.
+  const link =
+    status.state === "roaming" &&
+    status.link !== "tracking" &&
+    !(status.link === "waiting" && bodyPlays)
+      ? status.link
+      : null;
   const text = shownNotice
     ? t(`recorderNotice.${shownNotice}`)
-    : status.state === "error"
-      ? t(`camera.error.${status.problem}`)
-      : status.state === "starting"
-        ? t("camera.starting")
-        : status.state === "on" && !bodyPlays && status.trackerFailed
-          ? t("camera.trackerFailed")
-          : status.state === "on" && !bodyPlays && !status.tracking
-            ? t("camera.loadingModel")
-            : played || bodyPlays
-              ? null
-              : status.state === "on"
-                ? t("hud.howToHands")
-                : t("hud.howToTouch");
+    : link
+      ? t(`roaming.link.${link}`)
+      : status.state === "error"
+        ? t(`camera.error.${status.problem}`)
+        : status.state === "starting"
+          ? t("camera.starting")
+          : status.state === "on" && !bodyPlays && status.trackerFailed
+            ? t("camera.trackerFailed")
+            : status.state === "on" && !bodyPlays && !status.tracking
+              ? t("camera.loadingModel")
+              : played || bodyPlays
+                ? null
+                : status.state === "on" || status.state === "roaming"
+                  ? t("hud.howToHands")
+                  : t("hud.howToTouch");
   return (
-    <div role="status" className="mb-auto mt-4 flex justify-center">
+    <div role="status" className="mb-auto mt-4 flex flex-col items-center gap-2">
       {text && (
         <p className="ui-surface-strong ui-line-1 ui-ink max-w-sm rounded-2xl border px-4 py-2.5 text-center text-xs leading-relaxed backdrop-blur-md">
           {text}
         </p>
+      )}
+      {link && !shownNotice && NEEDS_ROAMING.has(link) && (
+        <button
+          type="button"
+          onClick={openRoaming}
+          className="ui-surface-strong ui-line-2 ui-ink ui-press pointer-events-auto rounded-full border px-4 py-2 text-xs backdrop-blur-md transition active:scale-95"
+        >
+          {t("roaming.open")}
+        </button>
       )}
     </div>
   );

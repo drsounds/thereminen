@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { HandsRuntime } from "@/apps/hands/HandsRuntime";
-import { HANDS_DEFAULTS } from "@/apps/hands/settings";
+import { HANDS_DEFAULTS, sourceOf } from "@/apps/hands/settings";
 import { AppInstallBanner } from "@/components/AppInstallBanner";
 import { Hud } from "@/components/Hud";
-import { getSettings, pickSlice } from "@/core/apps/settings";
+import { getSettings, pickSlice, useSettings } from "@/core/apps/settings";
 import { Studio } from "@/studio/Studio";
 import { setStudio, useStudio } from "@/studio/studioStore";
 
@@ -30,10 +30,8 @@ function Home() {
     try {
       const next = new Studio(canvas.current);
       setStudio(next);
-      if (withCamera) {
-        const { cameraFacing } = pickSlice(HANDS_DEFAULTS, getSettings());
-        void next.runtime<HandsRuntime>("hands")?.openCamera(cameraFacing);
-      }
+      if (withCamera)
+        next.runtime<HandsRuntime>("hands")?.open(pickSlice(HANDS_DEFAULTS, getSettings()));
     } catch (e) {
       console.error(e);
       setFailed(true);
@@ -60,6 +58,8 @@ function Home() {
   );
 }
 
+const never = () => () => {};
+
 function SplashScreen({
   onStart,
   failed,
@@ -68,6 +68,13 @@ function SplashScreen({
   failed: boolean;
 }) {
   const { t } = useTranslation();
+  const [hands] = useSettings(HANDS_DEFAULTS);
+  // The page is rendered before it is known that it runs in the Android app.
+  const roaming = useSyncExternalStore(
+    never,
+    () => sourceOf(hands) === "roaming",
+    () => false,
+  );
   return (
     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-7 overflow-y-auto px-6 py-10 text-center text-white">
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
@@ -91,7 +98,7 @@ function SplashScreen({
           onClick={() => onStart(true)}
           className="min-w-[240px] rounded-full bg-[#ff9a5c] px-8 py-3.5 text-base text-[#2a1020] shadow-lg"
         >
-          {t("splash.start")}
+          {roaming ? t("splash.startWithRoaming") : t("splash.start")}
         </button>
         <button
           type="button"

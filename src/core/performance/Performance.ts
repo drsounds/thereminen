@@ -6,6 +6,7 @@ import type {
   InstrumentPose,
   ModTarget,
   NoteSet,
+  RoamingView,
 } from "./types";
 
 /**
@@ -34,6 +35,8 @@ export class Performance {
   body: BodyLead | null = null;
   /** The camera picture; null while there is none. */
   view: CameraView | null = null;
+  /** What the Roaming app sees; null while the camera in here is used instead. */
+  roaming: RoamingView | null = null;
   instrument: InstrumentPose = { x: 0, y: 0, z: -0.5, scale: 1, flipped: false };
   /** True while a take is playing instead of the live hands. */
   playback = false;

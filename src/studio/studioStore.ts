@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { HandsRuntime } from "@/apps/hands/HandsRuntime";
+import type { CameraStatus, HandsRuntime } from "@/apps/hands/HandsRuntime";
 import type { RecorderRuntime } from "@/apps/recorder/RecorderRuntime";
 import type { Studio } from "./Studio";
 
@@ -30,6 +30,10 @@ export const useStudio = () =>
 const nothing = () => () => {};
 const OFF = { state: "off" } as const;
 const IDLE = { kind: "idle" } as const;
+
+/** Whether the camera, or Roaming, is on or on its way. */
+export const isWatching = ({ state }: CameraStatus) =>
+  state === "on" || state === "starting" || state === "roaming";
 
 export function useCamera() {
   const hands = useStudio()?.runtime<HandsRuntime>("hands");

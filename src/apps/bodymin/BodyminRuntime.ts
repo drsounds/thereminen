@@ -1,11 +1,12 @@
 import { chordsLink } from "@/apps/chords/chordsLink";
 import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
 import type { Performance } from "@/core/performance/Performance";
-import type { CameraView } from "@/core/performance/types";
+import type { CameraView, RoamingFrame, RoamingView } from "@/core/performance/types";
 import { BodyMesh } from "./BodyMesh";
 import { activityOf, BodyReader, type BodyReading, type Landmark } from "./BodyReader";
 import { BodyVoice } from "./BodyVoice";
 import { bodyminLink, type BodyminStatus } from "./bodyminLink";
+import { MovementReader } from "./MovementReader";
 import { PoseTracker } from "./PoseTracker";
 import type { BodyminSettings } from "./settings";
 
@@ -20,13 +21,16 @@ const KNEES_AND_ANKLES = [25, 26, 27, 28];
 export class BodyminRuntime implements AppRuntime<BodyminSettings> {
   private readonly mesh = new BodyMesh();
   private readonly reader = new BodyReader();
+  private readonly movement = new MovementReader();
   private readonly voice = new BodyVoice();
   private tracker: PoseTracker | null = null;
   private loading = false;
   private failed = false;
   private disposed = false;
   private playing = false;
-  private video: HTMLVideoElement | null = null;
+  /** The picture the body is seen in, or Roaming, which sees it for us. */
+  private source: HTMLVideoElement | "roaming" | null = null;
+  private roamingSeen: RoamingFrame | null = null;
   private videoTime = -1;
   private lastSeen = -Infinity;
   private reading: BodyReading | null = null;
@@ -38,26 +42,17 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
   }
 
   frame({ performance: perf, time, dt }: FrameContext, s: Readonly<BodyminSettings>) {
-    const { view } = perf;
-    if (!s.bodyminOn || perf.playback || !view) return this.shutdown();
-    if (view.video !== this.video) {
+    const { view, roaming } = perf;
+    if (!s.bodyminOn || perf.playback || !(view || roaming)) return this.shutdown();
+    const source = roaming ? "roaming" : view!.video;
+    if (source !== this.source) {
       // Another camera sees the body from somewhere else.
       this.forget();
-      this.video = view.video;
+      this.source = source;
     }
     this.playing = true;
-    if (!this.tracker) {
-      void this.load();
-      // The hands play until the body can.
-      perf.body = null;
-      return bodyminLink.setStatus(this.failed ? "failed" : "loading");
-    }
-
-    if (view.video.currentTime !== this.videoTime) {
-      this.videoTime = view.video.currentTime;
-      this.look(perf, view, time, s);
-      if (!this.tracker) return;
-    }
+    if (roaming) this.follow(perf, roaming, time, dt, s);
+    else if (!this.watch(perf, view!, time, s)) return;
     perf.body = this.voice.lead(this.reading, time, dt, {
       sensitivity: s.bodyminSensitivity / 100,
       still: s.bodyminStill / 100,
@@ -74,7 +69,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
     if (!this.playing) return;
     this.playing = false;
     this.forget();
-    this.video = null;
+    this.source = null;
     // Switching it off and on again gives a model that failed another try.
     this.failed = false;
     this.ctx.performance.body = null;
@@ -104,6 +99,22 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
     this.loading = false;
   }
 
+  /** Looks for the body in a new picture. False while there is no model to look with. */
+  private watch(perf: Performance, view: CameraView, time: number, s: Readonly<BodyminSettings>) {
+    if (!this.tracker) {
+      void this.load();
+      // The hands play until the body can.
+      perf.body = null;
+      bodyminLink.setStatus(this.failed ? "failed" : "loading");
+      return false;
+    }
+    if (view.video.currentTime !== this.videoTime) {
+      this.videoTime = view.video.currentTime;
+      this.look(perf, view, time, s);
+    }
+    return !!this.tracker;
+  }
+
   private look(perf: Performance, view: CameraView, time: number, s: Readonly<BodyminSettings>) {
     let pose: { image: Landmark[]; world: Landmark[] } | null;
     try {
@@ -128,9 +139,41 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
     }
     this.lastSeen = time;
     this.reading = reading;
-    this.legs = KNEES_AND_ANKLES.some((i) => (pose.image[i].visibility ?? 1) > 0.4);
+    this.legs = seesLegs(pose.image);
     this.mesh.update(pose.image, view);
     if (reading.step) this.step(perf, time, s);
+  }
+
+  /** Roaming has read the body already, or noticed steps and movements without seeing it. */
+  private follow(
+    perf: Performance,
+    roaming: RoamingView,
+    time: number,
+    dt: number,
+    s: Readonly<BodyminSettings>,
+  ) {
+    const moved = this.movement.read(roaming.moves, time, dt);
+    const frame = s.bodyminInput === "movement" ? null : roaming.frame;
+    const body = frame?.body ?? null;
+    if (!frame || !body) {
+      this.roamingSeen = null;
+      this.reading = s.bodyminInput === "body" ? null : moved;
+      this.legs = true;
+      this.mesh.update(null, null);
+      if (this.reading?.step) this.step(perf, time, s);
+      return;
+    }
+    // Without the legs in the picture, the steps can still be felt or heard in the rhythm.
+    this.legs = seesLegs(body.points);
+    let step = !this.legs && s.bodyminInput === "auto" && !!moved?.step;
+    if (frame !== this.roamingSeen) {
+      const before = this.roamingSeen?.body?.steps ?? body.steps;
+      step ||= body.steps > before;
+      this.roamingSeen = frame;
+      this.reading = { ...body, step };
+      this.mesh.update(body.points, roaming.picture);
+    }
+    if (step) this.step(perf, time, s);
   }
 
   private step(perf: Performance, time: number, s: Readonly<BodyminSettings>) {
@@ -150,13 +193,15 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
   private forget() {
     this.liftFoot();
     this.reader.reset();
+    this.movement.reset();
+    this.roamingSeen = null;
     this.reading = null;
     this.videoTime = -1;
     this.mesh.update(null, null);
   }
 
   private status(): BodyminStatus {
-    if (!this.reading) return "nobody";
+    if (!this.reading) return this.source === "roaming" ? "unseen" : "nobody";
     return this.legs ? activityOf(this.reading) : "legs";
   }
 
@@ -165,3 +210,6 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
     if (document.hidden) this.liftFoot();
   };
 }
+
+const seesLegs = (points: readonly Landmark[]) =>
+  KNEES_AND_ANKLES.some((i) => (points[i].visibility ?? 1) > 0.4);
