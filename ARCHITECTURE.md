@@ -32,6 +32,7 @@ Each frame the apps run by the manifest's `order`, lowest first.
    or drawing). Its notes go through the `KeyBus`, so takes record them; `Performance.harmony` pulls
    the theremin's voice to the chord. `BeatClock` counts from the first note; on each line of the
    grid `ChordPlayer` looks at the hands, and what it sees there holds until the next one.
+   `NoteLimiter` keeps the melodies and the theremin from far leaps and shrill notes, by octaves.
    **hum**, when on, joins in through `chordsGuest`: `PitchTracker` follows the microphone, and a
    recorded phrase goes through Basic Pitch (`basicPitchWorker.ts`) and `compose.ts` to become a
    `Song`. Both only suggest notes. `ChordPlayer` changes chord and note on the lines of the grid,

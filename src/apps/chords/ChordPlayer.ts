@@ -1,3 +1,4 @@
+import { NoteLimiter, type NoteLimits } from "@/core/performance/NoteLimiter";
 import { NOTE_NAMES, nearestScaleNote } from "@/core/performance/music";
 import { BeatClock } from "./BeatClock";
 import {
@@ -30,6 +31,8 @@ export type ChordOptions = Key & {
   riffs: boolean;
   /** The fewest steps of the scale between notes in a row, 1..4: see gapSemitones. */
   gap: number;
+  /** For the chords and the melodies. */
+  limits: NoteLimits;
   /** Beats per minute; riffs play two notes a beat. */
   tempo: number;
   /** Beats in a bar. */
@@ -142,12 +145,15 @@ export class ChordPlayer {
   private played = false;
 
   private melody: number | null = null;
+  private readonly limiter = new NoteLimiter();
   /** The finger as last seen, the latest one bent since the last line, and the one heard. */
   private shownFinger: number | null = null;
   private bent: number | null = null;
   private finger: number | null = null;
   /** The beat the riff counts from. */
   private riffFrom = 0;
+  /** How many notes into it the riff is. */
+  private riffAt = 0;
 
   private hadHand = false;
   /** The gesture as last seen, and since when. */
@@ -248,6 +254,7 @@ export class ChordPlayer {
     this.moved = [];
     this.bends = [];
     this.sing(null, 0);
+    this.limiter.reset();
     this.live = this.struck = this.sounding = false;
     this.waiting = this.hadHand = this.armed = false;
     this.shownFinger = this.bent = this.finger = this.shown = this.lead = null;
@@ -367,9 +374,10 @@ export class ChordPlayer {
     const chord = JSON.stringify([root, steps]);
     if (chord !== this.voiced) this.voicing = voiceChord(root, steps, this.voicing, o.gap);
     this.voiced = chord;
-    const plain = moveNotes(this.voicing, this.chordShift);
+    const plain = moveNotes(this.voicing, this.chordShift, o.limits.top);
     this.plain = plain;
-    this.shape = bendNotes(plain, this.sounding ? this.bends : [], this.bendBy, o, o.gap);
+    const bends = this.sounding ? this.bends : [];
+    this.shape = bendNotes(plain, bends, this.bendBy, o, o.gap, o.limits.top);
     const { shape } = this;
     this.moved = plain.flatMap((n, i): [number, number][] =>
       n === shape[i] ? [] : [[n, shape[i]]],
@@ -409,9 +417,14 @@ export class ChordPlayer {
     if (o.riffs) {
       const riff = riffNotes(RIFFS[this.finger], chord, o.gap);
       const beats = (this.clock.beat ?? 0) - this.riffFrom;
-      above = riff[Math.max(0, Math.floor(beats / RIFF_NOTE)) % riff.length];
+      const at = Math.max(0, Math.floor(beats / RIFF_NOTE));
+      above = riff[at % riff.length];
+      // Two notes of a riff can end up on the same key, and both are heard.
+      if (at !== this.riffAt) this.sing(null, 0);
+      this.riffAt = at;
     } else above = fingerNote(this.finger, chord);
-    this.sing(melodyRoot(root, this.plain) + above, o.melodyLevel);
+    const note = this.limiter.place(melodyRoot(root, this.plain) + above, o.limits);
+    this.sing(note, o.melodyLevel);
   }
 
   private sing(note: number | null, level: number) {

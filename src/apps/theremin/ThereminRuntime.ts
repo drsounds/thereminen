@@ -3,7 +3,9 @@ import { palmPoint, pitchPoint } from "@/apps/hands/handSpace";
 import { TUNING_DEFAULTS } from "@/apps/tuning/settings";
 import { pickSlice } from "@/core/apps/settings";
 import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
-import { hzToMidi, midiToHz } from "@/core/performance/music";
+import { hzToMidi, midiToHz, nearestScaleNote } from "@/core/performance/music";
+import { NoteLimiter } from "@/core/performance/NoteLimiter";
+import type { Performance } from "@/core/performance/Performance";
 import type { InstrumentPose } from "@/core/performance/types";
 import {
   INSTRUMENT_WIDTH,
@@ -26,6 +28,10 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
   private readonly model = new ThereminModel();
   private readonly lights = new THREE.Group();
   private heldVolume = 1;
+  /** Keeps the note near the one before while chords play. */
+  private readonly limiter = new NoteLimiter();
+  /** Semitones it has moved the note, whole octaves. */
+  private moved = 0;
 
   constructor(private readonly ctx: SceneAppContext) {
     const key = new THREE.DirectionalLight(0xfff0e0, 2.4);
@@ -72,12 +78,7 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
     this.model.dispose();
   }
 
-  private play(
-    perf: FrameContext["performance"],
-    s: Readonly<ThereminSettings>,
-    tuning: Tuning,
-    dt: number,
-  ) {
+  private play(perf: Performance, s: Readonly<ThereminSettings>, tuning: Tuning, dt: number) {
     const depth = s.depthInfluence / 100;
     const pitchHand = perf.reaching("pitch");
     const volumeHand = perf.reaching("volume");
@@ -108,13 +109,27 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
       const tau = tuning.tuningGlide / 1000;
       const follow = perf.gain < 0.01 || tau <= 0 ? 1 : 1 - Math.exp(-dt / tau);
       const from = hzToMidi(perf.hz);
-      const to = tuneNote(perf.harmony?.handNote ?? perf.handNote, tuning, perf.harmony?.shift);
+      const tuned = tuneNote(perf.harmony?.handNote ?? perf.handNote, tuning, perf.harmony?.shift);
+      this.limit(tuned, perf, tuning, target > 0);
+      const to = tuned + this.moved;
       perf.hz = midiToHz(from + (to - from) * follow);
     }
     perf.reach = target;
     if (perf.harmony?.leadSilent) target = 0;
     perf.gain += (target - perf.gain) * (1 - Math.exp(-dt / 0.03));
     if (perf.gain < 1e-4) perf.gain = 0;
+  }
+
+  /** Only notes that are heard count, not where a silent hand has been. */
+  private limit(tuned: number, { harmony }: Performance, tuning: Tuning, sounds: boolean) {
+    if (!harmony) {
+      this.limiter.reset();
+      this.moved = 0;
+    } else if (sounds && !harmony.leadSilent) {
+      const { root, steps } = notesOf(tuning);
+      const note = nearestScaleNote(tuned, steps, root);
+      this.moved = this.limiter.place(note, harmony.limits) - note;
+    }
   }
 }
 
