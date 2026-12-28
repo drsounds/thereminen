@@ -33,8 +33,9 @@ Each frame the apps run by the manifest's `order`, lowest first.
    the theremin's voice to the chord. `BeatClock` counts from the first note; on each line of the
    grid `ChordPlayer` looks at the hands, and what it sees there holds until the next one.
    `NoteLimiter` keeps the melodies and the theremin from far leaps and shrill notes, by octaves.
-   `keySigns.ts` reads the signs that change the scale. `ChordPlayer` takes the new one on a line of
-   the grid, and it stands over the set scale until that is changed or the chords stop.
+   `keySigns.ts` reads the signs that change the scale, and `steering.ts` how the volume hand steps
+   through keys, scales and types of chord. `ChordPlayer` takes the new ones on a line of the grid, and
+   they stand over what is set until that is changed or the chords stop.
    **hum**, when on, joins in through `chordsGuest`: `PitchTracker` follows the microphone, and a
    recorded phrase goes through Basic Pitch (`basicPitchWorker.ts`) and `compose.ts` to become a
    `Song`. Both only suggest notes. `ChordPlayer` changes chord and note on the lines of the grid,

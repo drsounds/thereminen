@@ -7,7 +7,8 @@ import type { RiffId } from "./riffs";
 export type ChordView = {
   now: string;
   next: string;
-  /** The scale that plays, which a sign may have changed. */
+  /** The key and the scale that play, which a hand may have changed. */
+  root: number;
   scale: ChordScaleId;
   /** Notes the fingers and elbows have changed, or "". */
   changes: string;

@@ -1,15 +1,24 @@
-import { pitchPoint } from "@/apps/hands/handSpace";
+import { palmPoint, pitchPoint } from "@/apps/hands/handSpace";
 import { stepAtHeight, stepOfBody } from "@/apps/theremin/mapping";
 import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
+import type { Hand } from "@/core/performance/types";
 import { gridOf } from "./BeatClock";
 import { ChordPlayer, NO_MOVES, type ChordOptions } from "./ChordPlayer";
 import { chordsGuest } from "./chordsGuest";
 import { chordsLink } from "./chordsLink";
-import { FingerReader } from "./fingers";
+import { FingerReader, isFist } from "./fingers";
 import { makesGesture, touchedFinger } from "./handGesture";
-import { CHORD_SCALES, type ChordScaleId } from "./harmony";
+import { CHORD_SCALES } from "./harmony";
 import { scaleAfter, SignReader, thumbSign } from "./keySigns";
 import type { ChordsSettings } from "./settings";
+import {
+  FingerSteps,
+  HandDial,
+  steer,
+  steerByFinger,
+  type FingerSteer,
+  type Harmonic,
+} from "./steering";
 
 /**
  * Chords for the pitch hand and melodies for the volume hand. The notes go through the KeyBus like
@@ -22,10 +31,15 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
   private gesture = false;
   private height = 0;
   private readonly signs = new SignReader();
-  /** The scale a sign has changed to; null for the one that is set. */
-  private scale: ChordScaleId | null = null;
-  /** The scale that is set, to tell when somebody sets another. */
-  private setScale: ChordScaleId | null = null;
+  private readonly steps = new FingerSteps();
+  private readonly dial = new HandDial();
+  /** The finger whose melody plays. */
+  private melody: number | null = null;
+  /** What signs and the volume hand have changed, in place of what is set. */
+  private steered: Partial<Harmonic> = {};
+  /** What was set then, to tell when somebody sets something else. */
+  private set: Harmonic | null = null;
+  private steering = false;
 
   constructor(private readonly ctx: SceneAppContext) {
     this.player = new ChordPlayer(ctx.keys);
@@ -53,7 +67,6 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
     chordsLink.tapped = false;
 
     const pitch = perf.hand("pitch");
-    const other = s.chordsFingers ? perf.hand("volume") : undefined;
     // A whole body plays chords too, with or without its hands. A hand of it that is lost for a
     // moment in the middle of a gesture must not make another one when it is back.
     const body = perf.reaching("pitch") ? null : perf.body;
@@ -70,17 +83,17 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
     else this.chordFingers.reset();
     // Pinching bends the index finger too, and that isn't meant for its note.
     const pinching = s.chordsGesture === "pinch" && !!pitch && pitch.pinch > 0.5;
-    let finger: number | null = null;
-    if (other?.touch) finger = touchedFinger(other, perf.instrument);
-    else if (other) finger = this.fingers.read(other.points);
-    else this.fingers.reset();
     const volume = perf.hand("volume");
+    this.keepSteered(s);
+    const finger = this.readVolumeHand(volume, time, s);
     const otherThumb = volume && !volume.touch ? thumbSign(volume) : null;
-    if (s.chordsScale !== this.setScale || !s.chordsSigns) this.scale = null;
-    this.setScale = s.chordsScale;
     const shown = s.chordsSigns ? (thumb ?? otherThumb ?? body?.sign ?? null) : null;
     const sign = this.signs.read(shown, time);
-    if (sign) this.scale = scaleAfter(sign, this.scale ?? s.chordsScale);
+    if (sign)
+      this.steered = {
+        ...this.steered,
+        scale: scaleAfter(sign, this.steered.scale ?? s.chordsScale),
+      };
     const parts = s.chordsParts ? body?.parts : null;
     const tilted = parts?.head ?? 0;
     this.player.frame(
@@ -97,7 +110,7 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
         parts: parts
           ? { notes: parts.elbows, bass: parts.knee ? (parts.knee === "left" ? 1 : 2) : 0 }
           : NO_MOVES,
-        scale: this.scale,
+        steered: this.steered,
         gesture: pitch || body ? this.gesture : null,
         touch: !!pitch?.touch,
         finger,
@@ -107,14 +120,14 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
       options,
     );
 
-    // What plays along keeps to the scale that is heard.
-    const heard = this.player.inScale(options);
+    // What plays along keeps to the harmony that is heard.
+    const heard = this.player.asSteered(options);
     chordsGuest.options = heard;
     const inTime = s.chordsMelodyTiming !== "off";
     perf.harmony = {
       notes: {
         chord: this.player.harmony(options),
-        scale: { root: s.chordsRoot, steps: CHORD_SCALES[heard.scale] },
+        scale: { root: heard.root, steps: CHORD_SCALES[heard.scale] },
         free: null,
         silent: null,
       }[s.chordsLead],
@@ -124,10 +137,12 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
       limits: options.limits,
       height: s.chordsHeight === "off" && !bending ? null : this.height,
       leadSilent: s.chordsLead === "silent" || (inTime && !this.player.lead),
-      fullVolume: s.chordsFingers,
+      // A hand that is raised to change the harmony must not turn the volume up.
+      fullVolume: s.chordsFingers || (s.chordsSteer && s.chordsSteerHand !== "none"),
     };
     chordsLink.setView({
       ...this.player.names(options),
+      root: heard.root,
       scale: heard.scale,
       changes: this.player.changes(),
       riff: this.player.riff(options),
@@ -137,6 +152,58 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
     });
   }
 
+  /** Forgets what was changed from settings that are no longer the same. */
+  private keepSteered(s: Readonly<ChordsSettings>) {
+    const set: Harmonic = { root: s.chordsRoot, scale: s.chordsScale, format: s.chordsFormat };
+    const kept = { ...this.steered };
+    const stopped = this.steering && !s.chordsSteer;
+    if (stopped || set.root !== this.set?.root) delete kept.root;
+    if (stopped || set.format !== this.set?.format) delete kept.format;
+    if (stopped || set.scale !== this.set?.scale || !(s.chordsSigns || s.chordsSteer))
+      delete kept.scale;
+    this.steered = kept;
+    this.steering = s.chordsSteer;
+    this.set = set;
+  }
+
+  /** Lets the volume hand change the harmony, and gives the finger that plays a melody, if any. */
+  private readVolumeHand(hand: Hand | undefined, time: number, s: Readonly<ChordsSettings>) {
+    // A finger on the screen has no others: its height picks the one it stands for.
+    const touched = hand?.touch ? touchedFinger(hand, this.ctx.performance.instrument) : null;
+    let latest = touched;
+    if (hand && !hand.touch) latest = this.fingers.read(hand.points);
+    else this.fingers.reset();
+    const does: readonly FingerSteer[] = s.chordsSteer
+      ? [s.chordsSteerIndex, s.chordsSteerMiddle, s.chordsSteerRing, s.chordsSteerLittle]
+      : [];
+    const steers = (finger: number) => (does[finger] ?? "melody") !== "melody";
+
+    const held = touched === null ? this.fingers.held : [touched];
+    // A finger that changes the harmony leaves the melody of another one alone.
+    if (latest === null || !steers(latest)) this.melody = latest;
+    else if (this.melody !== null && !held.includes(this.melody)) this.melody = null;
+
+    if (!hand?.touch) this.steps.lift();
+    if (!s.chordsSteer) {
+      this.steps.reset();
+      this.dial.reset();
+    } else if (hand) {
+      const fist = !hand.touch && isFist(hand.points);
+      const finger = hand.touch
+        ? this.steps.touch(touched!)
+        : this.steps.read(hand.points, held, fist, time);
+      if (finger !== null && steers(finger))
+        this.steered = steerByFinger({ ...this.set!, ...this.steered }, does[finger]);
+      // A closed hand can be moved without turning anything.
+      if (fist) this.dial.reset();
+      else if (s.chordsSteerHand !== "none" && !hand.touch) {
+        const by = this.dial.read(palmPoint(hand).y, time);
+        if (by) this.steered = steer({ ...this.set!, ...this.steered }, s.chordsSteerHand, by);
+      }
+    }
+    return s.chordsFingers ? this.melody : null;
+  }
+
   shutdown() {
     this.player.silence();
     this.fingers.reset();
@@ -144,7 +211,10 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
     this.gesture = false;
     this.height = 0;
     this.signs.reset();
-    this.scale = null;
+    this.steps.reset();
+    this.dial.reset();
+    this.melody = null;
+    this.steered = {};
     this.ctx.performance.harmony = null;
     chordsLink.tapped = false;
     chordsLink.setView(null);

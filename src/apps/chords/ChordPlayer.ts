@@ -18,7 +18,6 @@ import {
   varyNote,
   voiceChord,
   type ChordFormatId,
-  type ChordScaleId,
   type Key,
   type ProgressionId,
 } from "./harmony";
@@ -26,6 +25,7 @@ import { HumVoice } from "./HumVoice";
 import { fingerNote, RIFFS, riffNotes, type RiffId } from "./riffs";
 import { indexAt, type Song } from "./song";
 import { SongVoice } from "./SongVoice";
+import type { Harmonic } from "./steering";
 
 export type ChordOptions = Key & {
   format: ChordFormatId;
@@ -93,8 +93,8 @@ export type ChordInput = {
   bendBy: number;
   /** What the parts of a body vary. */
   parts: PartMoves;
-  /** The scale to play in instead of the one that is set, from the next line of the grid on. */
-  scale: ChordScaleId | null;
+  /** The key, scale and type of chord instead of those that are set, from the next line of the grid on. */
+  steered: Partial<Harmonic>;
   /** Whether the pitch hand makes the gesture; null without a hand. */
   gesture: boolean | null;
   /** The pitch hand is a finger on the screen: every new touch is a new chord. */
@@ -153,8 +153,8 @@ export class ChordPlayer {
   private bends: readonly number[] = [];
   private bendBy = 1;
   private parts = NO_MOVES;
-  /** Takes the place of the scale that is set. */
-  private scale: ChordScaleId | null = null;
+  /** Takes the place of the key, the scale and the type of chord that are set. */
+  private steered: Partial<Harmonic> = {};
   /** Notes the fingers and the body have moved: from, to. */
   private moved: [number, number][] = [];
   /** Whether the pitch hand plays now, whether it began since the last line, and what is heard. */
@@ -206,8 +206,8 @@ export class ChordPlayer {
     this.readPitchHand(input);
     this.readFinger(input.finger);
     this.keepClock(input);
-    if (this.clock.opens(set.chordGrid)) this.scale = input.scale;
-    const o = this.inScale(set);
+    if (this.clock.opens(set.chordGrid)) this.steered = input.steered;
+    const o = this.asSteered(set);
 
     const songBeat = this.followSong(hum ? input.song : null, o);
 
@@ -233,14 +233,14 @@ export class ChordPlayer {
     else this.songVoice.release();
   }
 
-  /** The options with the scale that plays now. */
-  inScale(o: Readonly<ChordOptions>): Readonly<ChordOptions> {
-    return this.scale === null || this.scale === o.scale ? o : { ...o, scale: this.scale };
+  /** The options with the key, the scale and the type of chord that play now. */
+  asSteered(o: Readonly<ChordOptions>): Readonly<ChordOptions> {
+    return { ...o, ...this.steered };
   }
 
   /** The chord as root and steps in semitones, for others to play along with. */
   harmony(set: Readonly<ChordOptions>): { root: number; steps: number[] } {
-    const o = this.inScale(set);
+    const o = this.asSteered(set);
     const root = chordRoot(this.degree, o);
     if (this.moved.length === 0) return { root, steps: chordSteps(this.degree, o, o.format) };
     return { root, steps: [...new Set(this.shape.map((n) => (n - root + 120) % 12))] };
@@ -248,7 +248,7 @@ export class ChordPlayer {
 
   /** Name of the chord, and of the one the gesture would bring. */
   names(set: Readonly<ChordOptions>): { now: string; next: string } {
-    const o = this.inScale(set);
+    const o = this.asSteered(set);
     const bass = (this.plain[0] ?? 0) % 12;
     const over = this.plain.length > 0 && bass !== chordRoot(this.degree, o);
     return {
@@ -284,7 +284,7 @@ export class ChordPlayer {
     this.moved = [];
     this.bends = [];
     this.parts = NO_MOVES;
-    this.scale = null;
+    this.steered = {};
     this.sing(null, 0);
     this.limiter.reset();
     this.live = this.struck = this.sounding = false;

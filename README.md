@@ -17,6 +17,8 @@ one hand sets the pitch while the other sets the volume. Runs in the browser and
   type of riff, and a step gap sets how far notes leap. A widest
   leap and a note ceiling keep them from jumping to far, shrill octaves. A thumb held up, down or to
   the side changes the scale while you play: to major, to minor or to the next one like it.
+  The other hand can also change the key, the scale and the type of chord, if you turn that on: choose what
+  each of its fingers does, and what raising or lowering the whole hand does.
 - **Humming**: a humming voice picks chords and plays melodies on the same beat, in the same key.
   Record a hummed phrase and [Basic Pitch](https://github.com/spotify/basic-pitch) writes it down on
   the device; it comes back as a looping song with chords to play over.

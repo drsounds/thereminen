@@ -221,7 +221,7 @@ describe("player", () => {
       bends: [],
       bendBy: 1,
       parts: NO_MOVES,
-      scale: null,
+      steered: {},
       gesture: false,
       touch: false,
       finger: null,

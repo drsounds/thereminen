@@ -213,3 +213,99 @@ test("a part of a body is heard in every chord, two steps more than one, and nev
         }
       }
 });
+
+/** The other hand, this high (metres). */
+const left = (bent: number[] = [], up = 0): Hand => {
+  const { points, ...rest } = hand("volume", bent);
+  return { ...rest, points: points.map((p) => ({ ...p, y: p.y + up })) };
+};
+
+test("the volume hand changes nothing but melodies unless it is told to", () => {
+  const { play, performance, notes } = rig({ chordsLead: "scale" });
+  play([left()], 1);
+  const before = notes("chord");
+  play([left([0], 0.2)], 1);
+  expect(notes("chord")).toEqual(before);
+  expect(performance.harmony!.notes).toEqual({ root: 0, steps: MAJOR });
+  expect(notes("melody")).toHaveLength(1);
+});
+
+test("a finger of the volume hand steps through what it is set to, once for each bend", () => {
+  const { play, performance, notes, set } = rig({ chordsLead: "scale", chordsSteer: true });
+  play([left()], 1);
+  const triad = notes("chord");
+  // The index finger goes on to sevenths.
+  play([left([0])], 2);
+  expect(notes("chord")).toHaveLength(triad.length + 1);
+  expect(notes("melody")).toEqual([]);
+  // Lost for a moment, it is still the same bend.
+  play([], 0.2);
+  play([left([0])], 1);
+  expect(notes("chord")).toHaveLength(triad.length + 1);
+  // The middle finger goes from major to minor, and the ring finger still plays a melody.
+  play([left()]);
+  play([left([2])]);
+  const melody = notes("melody");
+  expect(melody).toHaveLength(1);
+  play([left([1, 2])], 1);
+  expect(notes("melody")).toHaveLength(1);
+  expect(performance.harmony!.notes).toEqual({ root: 0, steps: MINOR });
+  // Closing the hand is a rest, and so is opening it.
+  play([closedHand(null, "volume")], 1);
+  play([left()], 1);
+  expect(performance.harmony!.notes).toEqual({ root: 0, steps: MINOR });
+  // It lasts without the hand, until something else is set.
+  play([], 3);
+  expect(performance.harmony!.notes).toEqual({ root: 0, steps: MINOR });
+  set.chordsScale = "lydian";
+  play([]);
+  expect(performance.harmony!.notes!.steps).toEqual([0, 2, 4, 6, 7, 9, 11]);
+  expect(notes("chord")).toHaveLength(triad.length + 1);
+  set.chordsSteer = false;
+  play([]);
+  expect(notes("chord")).toHaveLength(triad.length);
+});
+
+test("raising the volume hand goes up through the keys, and putting it up or away doesn't", () => {
+  const { play, performance } = rig({ chordsLead: "scale", chordsSteer: true });
+  const root = () => performance.harmony!.notes!.root;
+  /** Moves evenly from one height to another. */
+  const move = (from: number, to: number, seconds = 0.4) => {
+    const frames = 24;
+    for (let i = 1; i <= frames; i++)
+      play([left([], from + ((to - from) * i) / frames)], seconds / frames);
+  };
+  move(-0.4, 0);
+  play([left()], 1);
+  expect(root()).toBe(0);
+  move(0, 0.12);
+  play([left([], 0.12)], 0.5);
+  expect(root()).toBe(2);
+  move(0.12, -0.06);
+  play([left([], -0.06)], 0.5);
+  expect(root()).toBe(11);
+  move(-0.06, -0.5, 0.3);
+  play([], 1);
+  expect(root()).toBe(11);
+  play([left([], 0.1)], 1);
+  expect(root()).toBe(11);
+});
+
+test("each part can be set to nothing, backwards or something else, and volume stays full", () => {
+  const { play, performance } = rig({
+    chordsLead: "scale",
+    chordsSteer: true,
+    chordsFingers: false,
+    chordsSteerHand: "scale",
+    chordsSteerIndex: "key-",
+    chordsSteerMiddle: "melody",
+  });
+  play([left()], 1);
+  play([left([0])], 1);
+  expect(performance.harmony!.notes!.root).toBe(11);
+  play([left([1])], 1);
+  expect(performance.harmony!.notes).toEqual({ root: 11, steps: MAJOR });
+  play([left([], 0.06)], 1);
+  expect(performance.harmony!.notes!.steps).toEqual(MINOR);
+  expect(performance.harmony!.fullVolume).toBe(true);
+});
