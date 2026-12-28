@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ChordPlayer, type ChordInput, type ChordOptions } from "./ChordPlayer";
+import { ChordPlayer, NO_MOVES, type ChordInput, type ChordOptions } from "./ChordPlayer";
 import { FingerReader } from "./fingers";
 import {
   bendNotes,
@@ -220,6 +220,8 @@ describe("player", () => {
       chordShift: 0,
       bends: [],
       bendBy: 1,
+      parts: NO_MOVES,
+      scale: null,
       gesture: false,
       touch: false,
       finger: null,

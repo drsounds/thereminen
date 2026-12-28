@@ -67,8 +67,28 @@ export type BodyLead = {
   /** 0 as bright as the tone is set .. 1 dark. */
   muffled: number;
 };
-/** Its raised hands don't play the note, but their fingers still gesture and play melodies. */
-export type Body = BodyLead & { hands: BodyHands };
+/**
+ * How the parts of a body vary the chords, each its own note. Steps are 0 at rest; left and right are
+ * the body's own.
+ */
+export type BodyParts = {
+  /** Tilted to the right 1, to the left -1. */
+  head: number;
+  /** Leaning to the right 1 or 2, to the left -1 or -2. */
+  lean: number;
+  /** Lifted from the side 1, over the shoulder 2: the left one, then the right one. */
+  elbows: readonly [number, number];
+  /** The knee that is lifted. */
+  knee: "left" | "right" | null;
+};
+/** A sign that changes the scale: to major, to minor, or to the next one like it. */
+export type KeySign = "major" | "minor" | "next";
+
+/**
+ * Its raised hands don't play the note, but their fingers still gesture and play melodies. `parts` is
+ * null when they are to vary nothing.
+ */
+export type Body = BodyLead & { hands: BodyHands; parts: BodyParts | null; sign: KeySign | null };
 
 /** Size and angle of a camera picture. */
 export type PictureFrame = {

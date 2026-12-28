@@ -365,7 +365,9 @@
       "chord": "one note of the chord"
     },
     "heightHint": "Lift or lower the hand by the rod to move the note to the nearest harmonic note above or below. The rings on the rod show the steps; the middle one leaves it as it is.",
-    "bendsHint": "In front of the camera, bend one finger of the hand by the rod to move its own note of the chord to the nearest one that fits: up, or down when the hand is low on the rod. The index finger has the lowest note. Straighten it and the note goes back."
+    "bendsHint": "In front of the camera, bend one finger of the hand by the rod to move its own note of the chord to the nearest one that fits: up, or down when the hand is low on the rod. The index finger has the lowest note. Straighten it and the note goes back.",
+    "partsHint": "With Bodymin, each part of your body has notes of its own, always in the scale that plays. Tilt your head right or left to move the theremin's note one step up or down. Lean to the side to play the chord higher or lower. Lift an elbow to move a note inside the chord, and lift it over the shoulder to move it further: the left one has the lowest note, the right one the next. Lift a knee to put another note of the chord in the bass.",
+    "signsHint": "Close a hand and hold the thumb up for major, down for minor, or out to the side for the next scale like it: from major to Lydian and Mixolydian, and from minor to harmonic minor, melodic minor, Dorian and Phrygian. With Bodymin, both arms up is major, arms crossed is minor and hands on your hips is the next one. Hold it for half a second. It lasts until the chords are switched off or you set another scale."
   },
   "hum": {
     "hint": "Hum, and your voice joins in: its pitch picks chords that hold the note, and plays along as a melody. Both keep to the beat and the key set under Chords. The sound never leaves this device.",
@@ -612,6 +614,8 @@
     "chordsLevel": "CHORD LEVEL",
     "chordsLead": "THEREMIN VOICE",
     "chordsBends": "FINGERS CHANGE THE CHORD",
+    "chordsParts": "THE BODY VARIES THE NOTES",
+    "chordsSigns": "SIGNS CHANGE THE SCALE",
     "chordsFingers": "FINGER MELODIES",
     "chordsRiffs": "RIFFS",
     "chordsGap": "STEP GAP",

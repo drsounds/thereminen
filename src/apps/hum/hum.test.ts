@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   ChordPlayer,
+  NO_MOVES,
   type ChordInput,
   type ChordOptions,
   type HumInput,
@@ -246,6 +247,8 @@ describe("humming along", () => {
       chordShift: 0,
       bends: [],
       bendBy: 1,
+      parts: NO_MOVES,
+      scale: null,
       gesture: null,
       touch: false,
       finger: null,

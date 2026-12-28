@@ -192,6 +192,39 @@ export function moveNotes(chord: readonly number[], by: number, top = Infinity):
   return [bass, ...notes];
 }
 
+/** The chord with another of its notes, this many semitones above the root, in the bass. */
+export function overBass(chord: readonly number[], root: number, step: number): number[] {
+  return [BASS_LOW + mod(root + step - BASS_LOW, 12), ...chord.slice(1)];
+}
+
+/**
+ * Moves note `i` of the chord `by` places up through the notes of the scale that fit the others. Unlike
+ * bendNotes it goes as far as it takes, so that a change is heard in every chord.
+ */
+export function varyNote(
+  chord: readonly number[],
+  i: number,
+  by: number,
+  key: Key,
+  top = Infinity,
+): number[] {
+  const others = chord.filter((_, j) => j !== i);
+  const next = (note: number, reach: number, rubs: readonly number[]) => {
+    for (let n = note + 1; n <= Math.min(top, note + reach); n++)
+      if (
+        stepsOf(key.scale).includes(mod(n - key.root, 12)) &&
+        others.every((o) => o - n !== 1 && !rubs.includes(mod(n - o, 12)))
+      )
+        return n;
+    return null;
+  };
+  let note = chord[i];
+  // Sharper sounds, the major seventh and then the minor ninth, are only for crowded chords.
+  for (let left = by; left > 0; left--)
+    note = next(note, 7, [0, 1, 11]) ?? next(note, 12, [0, 1]) ?? next(note, 16, [0]) ?? note;
+  return chord.map((n, j) => (j === i ? note : n));
+}
+
 /** A finger moves its note at most this many semitones more than it has to. */
 const BEND_LIMIT = 4;
 

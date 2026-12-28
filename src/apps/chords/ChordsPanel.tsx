@@ -75,6 +75,10 @@ export function ChordsPanel() {
       />
       <ToggleRow {...row} k="chordsBends" />
       <Hint>{t("chords.bendsHint")}</Hint>
+      <ToggleRow {...row} k="chordsParts" />
+      <Hint>{t("chords.partsHint")}</Hint>
+      <ToggleRow {...row} k="chordsSigns" />
+      <Hint>{t("chords.signsHint")}</Hint>
       <ToggleRow {...row} k="chordsFingers" />
       <Hint>{t("chords.fingersHint")}</Hint>
       <ToggleRow {...row} k="chordsRiffs" />

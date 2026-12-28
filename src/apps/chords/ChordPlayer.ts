@@ -13,9 +13,12 @@ import {
   melodyRoot,
   moveNotes,
   nextFitting,
+  overBass,
   PROGRESSIONS,
+  varyNote,
   voiceChord,
   type ChordFormatId,
+  type ChordScaleId,
   type Key,
   type ProgressionId,
 } from "./harmony";
@@ -64,6 +67,15 @@ export type HumInput = {
   recording: boolean;
 };
 
+/** Changes to the notes of the chord, besides those of the fingers. */
+export type PartMoves = {
+  /** The first notes over the bass move this many places up, each to the nearest note that fits. */
+  notes: readonly number[];
+  /** The note of the chord in the bass, 0 for its root. */
+  bass: number;
+};
+export const NO_MOVES: PartMoves = { notes: [], bass: 0 };
+
 export type ChordInput = {
   /** Seconds. */
   time: number;
@@ -79,6 +91,10 @@ export type ChordInput = {
   bends: readonly number[];
   /** How far, and which way. */
   bendBy: number;
+  /** What the parts of a body vary. */
+  parts: PartMoves;
+  /** The scale to play in instead of the one that is set, from the next line of the grid on. */
+  scale: ChordScaleId | null;
   /** Whether the pitch hand makes the gesture; null without a hand. */
   gesture: boolean | null;
   /** The pitch hand is a finger on the screen: every new touch is a new chord. */
@@ -136,7 +152,10 @@ export class ChordPlayer {
   private chordShift = 0;
   private bends: readonly number[] = [];
   private bendBy = 1;
-  /** Notes the fingers have moved: from, to. */
+  private parts = NO_MOVES;
+  /** Takes the place of the scale that is set. */
+  private scale: ChordScaleId | null = null;
+  /** Notes the fingers and the body have moved: from, to. */
   private moved: [number, number][] = [];
   /** Whether the pitch hand plays now, whether it began since the last line, and what is heard. */
   private live = false;
@@ -178,15 +197,17 @@ export class ChordPlayer {
     this.songVoice = new SongVoice(notes);
   }
 
-  frame(input: ChordInput, o: Readonly<ChordOptions>) {
+  frame(input: ChordInput, set: Readonly<ChordOptions>) {
     const { hum } = input;
     if (hum?.recording && !this.recording) this.silence();
     this.recording = !!hum?.recording;
-    this.clock.tick(input.time, o.tempo);
+    this.clock.tick(input.time, set.tempo);
     if (hum && hum.note !== null) this.humAt = input.time;
     this.readPitchHand(input);
     this.readFinger(input.finger);
     this.keepClock(input);
+    if (this.clock.opens(set.chordGrid)) this.scale = input.scale;
+    const o = this.inScale(set);
 
     const songBeat = this.followSong(hum ? input.song : null, o);
 
@@ -212,22 +233,31 @@ export class ChordPlayer {
     else this.songVoice.release();
   }
 
+  /** The options with the scale that plays now. */
+  inScale(o: Readonly<ChordOptions>): Readonly<ChordOptions> {
+    return this.scale === null || this.scale === o.scale ? o : { ...o, scale: this.scale };
+  }
+
   /** The chord as root and steps in semitones, for others to play along with. */
-  harmony(o: Readonly<ChordOptions>): { root: number; steps: number[] } {
+  harmony(set: Readonly<ChordOptions>): { root: number; steps: number[] } {
+    const o = this.inScale(set);
     const root = chordRoot(this.degree, o);
     if (this.moved.length === 0) return { root, steps: chordSteps(this.degree, o, o.format) };
     return { root, steps: [...new Set(this.shape.map((n) => (n - root + 120) % 12))] };
   }
 
   /** Name of the chord, and of the one the gesture would bring. */
-  names(o: Readonly<ChordOptions>): { now: string; next: string } {
+  names(set: Readonly<ChordOptions>): { now: string; next: string } {
+    const o = this.inScale(set);
+    const bass = (this.plain[0] ?? 0) % 12;
+    const over = this.plain.length > 0 && bass !== chordRoot(this.degree, o);
     return {
-      now: chordName(this.degree, o, o.format),
+      now: chordName(this.degree, o, o.format) + (over ? `/${NOTE_NAMES[bass]}` : ""),
       next: chordName(this.following(o), o, o.format),
     };
   }
 
-  /** What the fingers have changed in the chord, as "E→F". */
+  /** What the fingers and the body have changed in the chord, as "E→F". */
   changes(): string {
     return this.moved.map((pair) => pair.map((n) => NOTE_NAMES[n % 12]).join("→")).join(" ");
   }
@@ -253,6 +283,8 @@ export class ChordPlayer {
     this.chord = [];
     this.moved = [];
     this.bends = [];
+    this.parts = NO_MOVES;
+    this.scale = null;
     this.sing(null, 0);
     this.limiter.reset();
     this.live = this.struck = this.sounding = false;
@@ -374,10 +406,17 @@ export class ChordPlayer {
     const chord = JSON.stringify([root, steps]);
     if (chord !== this.voiced) this.voicing = voiceChord(root, steps, this.voicing, o.gap);
     this.voiced = chord;
-    const plain = moveNotes(this.voicing, this.chordShift, o.limits.top);
+    const parts = this.sounding ? this.parts : NO_MOVES;
+    const over = overBass(this.voicing, root, steps[parts.bass] ?? steps[steps.length - 1]);
+    const plain = moveNotes(over, this.chordShift, o.limits.top);
     this.plain = plain;
     const bends = this.sounding ? this.bends : [];
-    this.shape = bendNotes(plain, bends, this.bendBy, o, o.gap, o.limits.top);
+    // A finger goes on from where the body has moved its note.
+    const varied = parts.notes.reduce(
+      (notes, by, i) => varyNote(notes, Math.min(1 + i, notes.length - 1), by, o, o.limits.top),
+      plain,
+    );
+    this.shape = bendNotes(varied, bends, this.bendBy, o, o.gap, o.limits.top);
     const { shape } = this;
     this.moved = plain.flatMap((n, i): [number, number][] =>
       n === shape[i] ? [] : [[n, shape[i]]],
@@ -394,6 +433,7 @@ export class ChordPlayer {
       this.lead = { note: input.note, shift: input.noteShift };
       this.bends = [...input.bends].sort();
       this.bendBy = input.bendBy;
+      this.parts = input.parts;
     }
     const finger = this.shownFinger ?? this.bent;
     if (finger !== this.finger || this.bent !== null) {
