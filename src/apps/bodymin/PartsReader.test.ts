@@ -50,7 +50,9 @@ test("each part has its own steps, also in a mirrored picture", () => {
     expect(parts({ 14: [-0.7, 1.3] })).toEqual({ ...NO_PARTS, elbows: [0, 2] });
     expect(parts({ 25: [0.25, -0.2] })).toEqual({ ...NO_PARTS, knee: "left" });
     expect(parts({ 26: [-0.25, -0.2] })).toEqual({ ...NO_PARTS, knee: "right" });
+    // Sitting, also a little unevenly.
     expect(parts({ 25: [0.25, -0.2], 26: [-0.25, -0.2] })).toEqual(NO_PARTS);
+    expect(parts({ 25: [0.25, -0.45], 26: [-0.25, -0.55] })).toEqual(NO_PARTS);
   }
 });
 

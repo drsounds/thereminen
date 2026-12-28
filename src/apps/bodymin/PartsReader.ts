@@ -93,17 +93,19 @@ export class PartsReader {
       const height = (at(SHOULDERS[n]).y - at(ELBOWS[n]).y) / torso;
       return stepOf((height - ELBOW_REST) / ELBOW_STEP, before.elbows[n], 0, 2);
     };
-    // One at a time: both are up when somebody crouches.
-    const lifted = KNEES.map((knee, n) => {
-      if (!whole || !upright || posture === "sitting" || !sees(points[knee])) return false;
+    // One at a time, over a leg that stands: both are up when somebody sits or crouches.
+    const drops = KNEES.map((knee, n) =>
+      whole && upright && sees(points[knee]) ? (at(knee).y - at(HIPS[n]).y) / torso : Infinity,
+    );
+    const lifted = (n: 0 | 1) => {
       const was = before.knee === (n ? "right" : "left");
-      return at(knee).y - at(HIPS[n]).y < (was ? KNEE_DOWN : KNEE_UP) * torso;
-    });
+      return drops[n] < (was ? KNEE_DOWN : KNEE_UP) && drops[1 - n] > KNEE_DOWN;
+    };
     this.parts = {
       head: stepOf(head, before.head, -1, 1),
       lean: stepOf(lean / LEAN_STEP, before.lean, -2, 2),
       elbows: [elbow(0), elbow(1)],
-      knee: lifted[0] === lifted[1] ? null : lifted[0] ? "left" : "right",
+      knee: lifted(0) ? "left" : lifted(1) ? "right" : null,
     };
 
     const arms = facing && all(ELBOWS) && all(WRISTS);
