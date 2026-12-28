@@ -60,7 +60,7 @@ export class ToneRuntime implements AppRuntime<ToneSettings> {
     const { ctx } = this.app.rig;
     this.settings = s;
     const keys = pickSlice(KEYS_DEFAULTS, this.app.currentSettings());
-    const muffled = perf.hand("pitch") ? 0 : (perf.body?.muffled ?? 0);
+    const muffled = perf.reaching("pitch") ? 0 : (perf.body?.muffled ?? 0);
     const base = (s.toneBrightness / 100) * (1 - (1 - MUFFLED) * muffled);
     this.brightness = base + (1 - base) * (perf.mod("filter") ?? 0);
     const depth =

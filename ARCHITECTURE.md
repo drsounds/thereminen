@@ -39,8 +39,9 @@ Each frame the apps run by the manifest's `order`, lowest first.
    phrase on the set tempo, not the tempo on the phrase.
 4. **bodymin**, when on, finds the whole body in the camera picture (`Performance.view`), or takes
    what Roaming saw or felt (`Performance.roaming`, `MovementReader.ts` for steps and movements), and writes
-   what it plays to `Performance.body`; **hands** then rests, and **theremin** plays that on the next
-   frame. `BodyReader.ts` (landmarks to movement) and `BodyVoice.ts` (movement to sound) have no
+   what it plays to `Performance.body`; **theremin** plays that on the next frame. **hands** then only
+   looks for hands around the body's raised wrists (`bodyHands.ts`), for **chords** and **gestures**;
+   `Performance.reaching` tells them from hands at the instrument. `BodyReader.ts` (landmarks to movement) and `BodyVoice.ts` (movement to sound) have no
    audio or drawing, and are the same in Soarfulness apart from their imports. Steps go through the
    `KeyBus`.
 5. **gestures** turns pinches and tilts into modulations.

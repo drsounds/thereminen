@@ -41,6 +41,17 @@ export type Harmony = {
 /** Where the instrument stands, and how big it is (1 = 0.42 m wide). */
 export type InstrumentPose = { x: number; y: number; z: number; scale: number; flipped: boolean };
 
+/** Where a hand of a whole body is in the picture, 0..1 from its top left corner. */
+export type HandPlace = {
+  wrist: { x: number; y: number };
+  /** The middle of a square around the hand, and its side in picture heights. */
+  x: number;
+  y: number;
+  size: number;
+};
+/** The body's own left and right hand; null for one that isn't raised or seen. */
+export type BodyHands = readonly [left: HandPlace | null, right: HandPlace | null];
+
 /** What a whole body in the picture plays, in place of the hands (apps/bodymin). */
 export type BodyLead = {
   /** 0 the lowest note .. 1 the highest. */
@@ -52,6 +63,8 @@ export type BodyLead = {
   /** 0 as bright as the tone is set .. 1 dark. */
   muffled: number;
 };
+/** Its raised hands don't play the note, but their fingers still gesture and play melodies. */
+export type Body = BodyLead & { hands: BodyHands };
 
 /** Size and angle of a camera picture. */
 export type PictureFrame = {

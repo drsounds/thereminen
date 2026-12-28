@@ -409,17 +409,18 @@
     }
   },
   "bodymin": {
-    "hint": "Hela kroppen spelar i stället för händerna. Ställ upp enheten och backa tills hela du syns i bilden.",
+    "hint": "Hela kroppen spelar thereminen. Ställ upp enheten och backa tills hela du syns i bilden.",
     "cameraHint": "Slå på kameran för att spela med hela kroppen.",
     "roamingHint": "Slå på Roaming för att spela med hela kroppen.",
     "how": "Lyft en hand för högre toner och sträck dig nedåt för lägre. Ju mer du rör dig, desto starkare låter det, så städa, dansa eller gå omkring. Sitter eller ligger du spelar det en oktav lägre, och med ryggen mot kameran blir klangen mörkare.",
+    "fingers": "Med ackord på är fingrarna med: lyft en hand över höfterna, vänd mot kameran. Handen på stavens sida byter ackord med sin gest och ändrar toner med fingrarna, och den andra handens fingrar spelar melodier och riff. Stå så nära du kan, så att fingrarna syns bra.",
     "input": {
       "auto": "kroppen, eller steg och rörelser",
       "body": "kroppen i kameran",
       "movement": "steg och rörelser"
     },
     "movementHow": "Steg och rörelser fungerar också med telefonen i fickan eller handen, med Roamings ”Step sensor”. Steg spelar toner, högre takt låter starkare och ljusare, lutar du dig eller telefonen åt vänster eller höger böjs tonen, och ett hopp eller höjda armar går högst upp.",
-    "chordHint": "Slå på ackorden också. Tills dess spelar stegen toner.",
+    "chordHint": "Slå på ackorden också, så spelar kroppen dem. Tills dess spelar stegen toner.",
     "steps": {
       "note": "en ton",
       "chord": "nästa ackord",

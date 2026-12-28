@@ -18,9 +18,10 @@ one hand sets the pitch while the other sets the volume. Runs in the browser and
 - **Humming**: a humming voice picks chords and plays melodies on the same beat, in the same key.
   Record a hummed phrase and [Basic Pitch](https://github.com/spotify/basic-pitch) writes it down on
   the device; it comes back as a looping song with chords to play over.
-- **Bodymin**: play with the whole body instead. Raise a hand for higher notes, move more for louder
-  ones, and let your steps play notes or change chords, while you clean, walk, sit or turn around. With Roaming, steps
-  and movements also play with the phone in a pocket.
+- **Bodymin**: play with the whole body. Raise a hand for higher notes, move more for louder ones, and
+  let your steps change chords or play notes, while you clean, walk, sit or turn around. The fingers of
+  raised hands still change and bend chords and play riffs. With Roaming, steps and movements also play
+  with the phone in a pocket.
 - **Keys**: play along on a computer keyboard or the piano on screen.
 - **Recording**: hand movements, keys, turned dials and the sound, and film if you want it.
   Replay takes, or export WAV, film, MIDI and JSON.

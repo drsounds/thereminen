@@ -1,7 +1,8 @@
 import { chordsLink } from "@/apps/chords/chordsLink";
+import { handPlaces, NO_HANDS } from "@/apps/hands/bodyHands";
 import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
 import type { Performance } from "@/core/performance/Performance";
-import type { CameraView, RoamingFrame, RoamingView } from "@/core/performance/types";
+import type { BodyHands, CameraView, RoamingFrame, RoamingView } from "@/core/performance/types";
 import { BodyMesh } from "./BodyMesh";
 import { activityOf, BodyReader, type BodyReading, type Landmark } from "./BodyReader";
 import { BodyVoice } from "./BodyVoice";
@@ -35,6 +36,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
   private lastSeen = -Infinity;
   private reading: BodyReading | null = null;
   private legs = true;
+  private hands: BodyHands = NO_HANDS;
 
   constructor(private readonly ctx: SceneAppContext) {
     ctx.scene.add(this.mesh.group);
@@ -53,12 +55,13 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
     this.playing = true;
     if (roaming) this.follow(perf, roaming, time, dt, s);
     else if (!this.watch(perf, view!, time, s)) return;
-    perf.body = this.voice.lead(this.reading, time, dt, {
+    const lead = this.voice.lead(this.reading, time, dt, {
       sensitivity: s.bodyminSensitivity / 100,
       still: s.bodyminStill / 100,
       turn: s.bodyminTurn,
       posture: s.bodyminPosture,
     });
+    perf.body = { ...lead, hands: this.hands };
     if (this.voice.lifts(time)) this.liftFoot();
     this.mesh.group.visible = s.bodyminFigure;
     this.mesh.glow(perf.gain);
@@ -133,6 +136,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
     if (!pose || !reading) {
       if (time - this.lastSeen > HOLD_SECONDS) {
         this.reading = null;
+        this.hands = NO_HANDS;
         this.mesh.update(null, null);
       }
       return;
@@ -140,6 +144,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
     this.lastSeen = time;
     this.reading = reading;
     this.legs = seesLegs(pose.image);
+    this.hands = handPlaces(pose.image, view.width / view.height);
     this.mesh.update(pose.image, view);
     if (reading.step) this.step(perf, time, s);
   }
@@ -159,6 +164,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
       this.roamingSeen = null;
       this.reading = s.bodyminInput === "body" ? null : moved;
       this.legs = true;
+      this.hands = NO_HANDS;
       this.mesh.update(null, null);
       if (this.reading?.step) this.step(perf, time, s);
       return;
@@ -171,6 +177,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
       step ||= body.steps > before;
       this.roamingSeen = frame;
       this.reading = { ...body, step };
+      this.hands = handPlaces(body.points, roaming.picture.width / roaming.picture.height);
       this.mesh.update(body.points, roaming.picture);
     }
     if (step) this.step(perf, time, s);
@@ -196,6 +203,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
     this.movement.reset();
     this.roamingSeen = null;
     this.reading = null;
+    this.hands = NO_HANDS;
     this.videoTime = -1;
     this.mesh.update(null, null);
   }

@@ -25,6 +25,7 @@ export function BodyminPanel() {
       <ToggleRow {...row} k="bodyminOn" />
       <Hint>{info}</Hint>
       <Hint>{t("bodymin.how")}</Hint>
+      <Hint>{t("bodymin.fingers")}</Hint>
       {roaming && (
         <>
           <ChoiceRow
