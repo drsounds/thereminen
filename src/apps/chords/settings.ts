@@ -32,6 +32,10 @@ export type ChordsSettings = {
   chordsLead: ChordLead;
   /** The pitch hand's fingers change single notes of the chord. */
   chordsBends: boolean;
+  /** The head, the elbows, the knees and leaning vary notes while the whole body plays. */
+  chordsParts: boolean;
+  /** Thumb signs and poses of the arms change the scale. */
+  chordsSigns: boolean;
   /** The volume hand's fingers play melodies, and the volume stays full. */
   chordsFingers: boolean;
   /** Each finger plays its own type of riff instead of one long note. */
@@ -60,6 +64,8 @@ export const CHORDS_DEFAULTS: ChordsSettings = {
   chordsHeight: "note",
   chordsLead: "chord",
   chordsBends: true,
+  chordsParts: true,
+  chordsSigns: true,
   chordsFingers: true,
   chordsRiffs: true,
   chordsGap: 2,

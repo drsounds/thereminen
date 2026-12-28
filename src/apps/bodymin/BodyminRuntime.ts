@@ -2,17 +2,26 @@ import { chordsLink } from "@/apps/chords/chordsLink";
 import { handPlaces, NO_HANDS } from "@/apps/hands/bodyHands";
 import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
 import type { Performance } from "@/core/performance/Performance";
-import type { BodyHands, CameraView, RoamingFrame, RoamingView } from "@/core/performance/types";
+import type {
+  BodyHands,
+  BodyParts,
+  CameraView,
+  KeySign,
+  RoamingFrame,
+  RoamingView,
+} from "@/core/performance/types";
 import { BodyMesh } from "./BodyMesh";
 import { activityOf, BodyReader, type BodyReading, type Landmark } from "./BodyReader";
 import { BodyVoice } from "./BodyVoice";
 import { bodyminLink, type BodyminStatus } from "./bodyminLink";
 import { MovementReader } from "./MovementReader";
+import { NO_PARTS, PartsReader } from "./PartsReader";
 import { PoseTracker } from "./PoseTracker";
 import type { BodyminSettings } from "./settings";
 
 /** A lost body is still drawn for this many seconds (a blurred frame or two). */
 const HOLD_SECONDS = 0.3;
+const NO_POSE = { parts: NO_PARTS, sign: null };
 const KNEES_AND_ANKLES = [25, 26, 27, 28];
 
 /**
@@ -22,6 +31,7 @@ const KNEES_AND_ANKLES = [25, 26, 27, 28];
 export class BodyminRuntime implements AppRuntime<BodyminSettings> {
   private readonly mesh = new BodyMesh();
   private readonly reader = new BodyReader();
+  private readonly partsReader = new PartsReader();
   private readonly movement = new MovementReader();
   private readonly voice = new BodyVoice();
   private tracker: PoseTracker | null = null;
@@ -37,6 +47,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
   private reading: BodyReading | null = null;
   private legs = true;
   private hands: BodyHands = NO_HANDS;
+  private pose: { parts: BodyParts; sign: KeySign | null } = NO_POSE;
 
   constructor(private readonly ctx: SceneAppContext) {
     ctx.scene.add(this.mesh.group);
@@ -61,7 +72,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
       turn: s.bodyminTurn,
       posture: s.bodyminPosture,
     });
-    perf.body = { ...lead, hands: this.hands };
+    perf.body = { ...lead, hands: this.hands, ...this.pose };
     if (this.voice.lifts(time)) this.liftFoot();
     this.mesh.group.visible = s.bodyminFigure;
     this.mesh.glow(perf.gain);
@@ -137,6 +148,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
       if (time - this.lastSeen > HOLD_SECONDS) {
         this.reading = null;
         this.hands = NO_HANDS;
+        this.rest();
         this.mesh.update(null, null);
       }
       return;
@@ -145,6 +157,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
     this.reading = reading;
     this.legs = seesLegs(pose.image);
     this.hands = handPlaces(pose.image, view.width / view.height);
+    this.pose = this.partsReader.read(pose.image, view.width / view.height, reading.posture);
     this.mesh.update(pose.image, view);
     if (reading.step) this.step(perf, time, s);
   }
@@ -165,6 +178,7 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
       this.reading = s.bodyminInput === "body" ? null : moved;
       this.legs = true;
       this.hands = NO_HANDS;
+      this.rest();
       this.mesh.update(null, null);
       if (this.reading?.step) this.step(perf, time, s);
       return;
@@ -177,7 +191,9 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
       step ||= body.steps > before;
       this.roamingSeen = frame;
       this.reading = { ...body, step };
-      this.hands = handPlaces(body.points, roaming.picture.width / roaming.picture.height);
+      const aspect = roaming.picture.width / roaming.picture.height;
+      this.hands = handPlaces(body.points, aspect);
+      this.pose = this.partsReader.read(body.points, aspect, body.posture);
       this.mesh.update(body.points, roaming.picture);
     }
     if (step) this.step(perf, time, s);
@@ -197,7 +213,14 @@ export class BodyminRuntime implements AppRuntime<BodyminSettings> {
     this.voice.foot = null;
   }
 
+  /** Without a body its parts vary nothing. */
+  private rest() {
+    this.partsReader.reset();
+    this.pose = NO_POSE;
+  }
+
   private forget() {
+    this.rest();
     this.liftFoot();
     this.reader.reset();
     this.movement.reset();

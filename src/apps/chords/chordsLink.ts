@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { ChordScaleId } from "./harmony";
 import type { RiffId } from "./riffs";
 
 // What ChordsRuntime tells the chord display, and the display's tap back.
@@ -6,7 +7,9 @@ import type { RiffId } from "./riffs";
 export type ChordView = {
   now: string;
   next: string;
-  /** Notes the fingers have changed, or "". */
+  /** The scale that plays, which a sign may have changed. */
+  scale: ChordScaleId;
+  /** Notes the fingers and elbows have changed, or "". */
   changes: string;
   /** The type of riff the fingers play. */
   riff: RiffId | null;

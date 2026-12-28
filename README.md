@@ -15,13 +15,15 @@ one hand sets the pitch while the other sets the volume. Runs in the browser and
   half beat, beat or bar. Bending a finger moves its own note of the chord to one that fits, and
   raising or lowering the hand moves the theremin's note. Each finger of the other hand is its own
   type of riff, and a step gap sets how far notes leap. A widest
-  leap and a note ceiling keep them from jumping to far, shrill octaves.
+  leap and a note ceiling keep them from jumping to far, shrill octaves. A thumb held up, down or to
+  the side changes the scale while you play: to major, to minor or to the next one like it.
 - **Humming**: a humming voice picks chords and plays melodies on the same beat, in the same key.
   Record a hummed phrase and [Basic Pitch](https://github.com/spotify/basic-pitch) writes it down on
   the device; it comes back as a looping song with chords to play over.
 - **Bodymin**: play with the whole body. Raise a hand for higher notes, move more for louder ones, and
   let your steps change chords or play notes, while you clean, walk, sit or turn around. The fingers of
-  raised hands still change and bend chords and play riffs. With Roaming, steps and movements also play
+  raised hands still change and bend chords and play riffs. The head, the elbows, the knees and leaning
+  each vary their own notes of the harmony, and poses of the arms change the scale. With Roaming, steps and movements also play
   with the phone in a pocket.
 - **Keys**: play along on a computer keyboard or the piano on screen.
 - **Recording**: hand movements, keys, turned dials and the sound, and film if you want it.

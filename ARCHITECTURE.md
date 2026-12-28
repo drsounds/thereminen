@@ -33,6 +33,8 @@ Each frame the apps run by the manifest's `order`, lowest first.
    the theremin's voice to the chord. `BeatClock` counts from the first note; on each line of the
    grid `ChordPlayer` looks at the hands, and what it sees there holds until the next one.
    `NoteLimiter` keeps the melodies and the theremin from far leaps and shrill notes, by octaves.
+   `keySigns.ts` reads the signs that change the scale. `ChordPlayer` takes the new one on a line of
+   the grid, and it stands over the set scale until that is changed or the chords stop.
    **hum**, when on, joins in through `chordsGuest`: `PitchTracker` follows the microphone, and a
    recorded phrase goes through Basic Pitch (`basicPitchWorker.ts`) and `compose.ts` to become a
    `Song`. Both only suggest notes. `ChordPlayer` changes chord and note on the lines of the grid,
@@ -44,7 +46,8 @@ Each frame the apps run by the manifest's `order`, lowest first.
    looks for hands around the body's raised wrists (`bodyHands.ts`), for **chords** and **gestures**;
    `Performance.reaching` tells them from hands at the instrument. `BodyReader.ts` (landmarks to movement) and `BodyVoice.ts` (movement to sound) have no
    audio or drawing, and are the same in Soarfulness apart from their imports. Steps go through the
-   `KeyBus`.
+   `KeyBus`. `PartsReader.ts` tells what the head, elbows, knees and leaning ask for and which pose the
+   arms make, for **chords**.
 5. **gestures** turns pinches and tilts into modulations.
 6. **tone** and **grains** play `hz` and `gain`. **keys** sends notes through the `KeyBus`.
 7. **recorder** writes it all down, or during replay takes the place of the hands.

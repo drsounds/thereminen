@@ -13,6 +13,8 @@ type Figure = {
   /** Height of each foot over the floor, and how far ahead it is. */
   feet?: [lift: number, ahead: number][];
   seated?: boolean;
+  /** The left thigh is held out level, on one leg. */
+  oneKnee?: boolean;
   /** Degrees. */
   turn?: number;
   lean?: number;
@@ -39,6 +41,7 @@ function pose(f: Figure) {
     const [lift, ahead] = f.feet?.[n] ?? [0, 0];
     body[23 + n] = [side, 0, 0];
     body[25 + n] = f.seated ? [side, -0.05, -0.42] : [side, -0.42, -ahead / 2];
+    if (f.oneKnee && n === 0) body[25] = [side, 0, -0.42];
     body[27 + n] = f.seated ? [side, -0.47, -0.42] : [side, -0.85 + lift, -ahead];
   });
   const world: Landmark[] = body.map(([x, y, z], i) => ({
@@ -110,6 +113,7 @@ describe("reading a body", () => {
 
   test("sitting, bending and lying down", () => {
     expect(see({ seated: true }).posture).toBe("sitting");
+    expect(see({ oneKnee: true }).posture).toBe("standing");
     expect(see({ lean: 55 }).posture).toBe("bending");
     expect(see({ lean: 88, seated: true }).posture).toBe("lying");
     expect(see({ lean: 10 }).posture).toBe("standing");

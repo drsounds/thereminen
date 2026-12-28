@@ -39,7 +39,15 @@ function sweep(chords: boolean) {
     };
   const camera = new THREE.PerspectiveCamera();
   return [0, 1].map((height) => {
-    performance.body = { height, volume: 1, shift: 0, muffled: 0, hands: [null, null] };
+    performance.body = {
+      height,
+      volume: 1,
+      shift: 0,
+      muffled: 0,
+      hands: [null, null],
+      parts: null,
+      sign: null,
+    };
     for (let i = 0; i < 60; i++)
       runtime.frame(
         { performance, camera, time: 0, dt: 1 / 60 } as FrameContext,

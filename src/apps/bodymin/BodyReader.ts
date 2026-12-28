@@ -248,7 +248,8 @@ export class BodyReader {
       return [(world[knee].y - world[hip].y) / (length(world[knee], world[hip]) || 1)];
     });
     // Without legs in the picture there is only the back to go by.
-    const thigh = thighs.length ? thighs.reduce((s, v) => s + v, 0) / thighs.length : null;
+    // The straighter one counts: somebody who lifts one knee still stands on the other leg.
+    const thigh = thighs.length ? Math.max(...thighs) : null;
     const { posture } = this;
     // What it is now is left a little late, so it doesn't flicker on the border.
     const folded = thigh !== null && thigh < (posture === "sitting" ? 0.72 : 0.6);

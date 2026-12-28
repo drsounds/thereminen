@@ -365,7 +365,9 @@
       "chord": "en ton i ackordet"
     },
     "heightHint": "Höj eller sänk handen vid staven för att flytta tonen till närmaste harmoniska ton uppåt eller nedåt. Ringarna på staven visar stegen, och den mittersta lämnar tonen som den är.",
-    "bendsHint": "Framför kameran: böj ett finger på handen vid staven för att flytta fingrets egen ton i ackordet till närmaste ton som passar, uppåt eller, när handen är lågt vid staven, nedåt. Pekfingret har den lägsta tonen. Räta ut fingret så går tonen tillbaka."
+    "bendsHint": "Framför kameran: böj ett finger på handen vid staven för att flytta fingrets egen ton i ackordet till närmaste ton som passar, uppåt eller, när handen är lågt vid staven, nedåt. Pekfingret har den lägsta tonen. Räta ut fingret så går tonen tillbaka.",
+    "partsHint": "Med Bodymin har varje del av kroppen egna toner, alltid i skalan som spelas. Luta huvudet åt höger eller vänster för att flytta thereminens ton ett steg upp eller ner. Luta dig åt sidan för att spela ackordet högre eller lägre. Lyft en armbåge för att flytta en ton inne i ackordet, och lyft den över axeln för att flytta den längre: den vänstra har den lägsta tonen, den högra nästa. Lyft ett knä för att lägga en annan av ackordets toner i basen.",
+    "signsHint": "Knyt en hand och håll tummen upp för dur, ner för moll eller ut åt sidan för nästa skala av samma slag: från dur till lydisk och mixolydisk, och från moll till harmonisk moll, melodisk moll, dorisk och frygisk. Med Bodymin är båda armarna upp dur, korslagda armar moll och händerna på höfterna nästa skala. Håll kvar en halv sekund. Det gäller tills ackorden slås av eller du ställer in en annan skala."
   },
   "hum": {
     "hint": "Nynna, så spelar din röst med: tonhöjden väljer ackord som innehåller tonen, och spelas som en melodi. Båda håller takten och tonarten du ställt in under Ackord. Ljudet lämnar aldrig enheten.",
@@ -612,6 +614,8 @@
     "chordsLevel": "ACKORDENS NIVÅ",
     "chordsLead": "THEREMINENS RÖST",
     "chordsBends": "FINGRAR ÄNDRAR ACKORDET",
+    "chordsParts": "KROPPEN VARIERAR TONERNA",
+    "chordsSigns": "TECKEN BYTER SKALA",
     "chordsFingers": "FINGERMELODIER",
     "chordsRiffs": "RIFF",
     "chordsGap": "STEGAVSTÅND",
