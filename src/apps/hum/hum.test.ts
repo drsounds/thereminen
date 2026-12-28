@@ -218,6 +218,7 @@ describe("humming along", () => {
     progression: "fitting",
     riffs: false,
     gap: 2,
+    limits: { top: 91, leap: 1 },
     tempo: 60,
     meter: 4,
     chordGrid: 1,

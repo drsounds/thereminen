@@ -179,13 +179,15 @@ export function voiceChord(
 
 /**
  * Moves one note of the chord to the nearest place above (`by` > 0) or below that is free for it:
- * the lowest one goes over the others, or the highest one under them. The bass stays.
+ * the lowest one goes over the others, or the highest one under them. The bass stays, and no note
+ * goes over `top`.
  */
-export function moveNotes(chord: readonly number[], by: number): number[] {
+export function moveNotes(chord: readonly number[], by: number, top = Infinity): number[] {
   const [bass, ...notes] = chord;
   for (let i = 0; i < Math.abs(by); i++) {
-    if (by > 0) notes.push(notes.shift()! + 12);
-    else if (notes.at(-1)! - 12 > bass) notes.unshift(notes.pop()! - 12);
+    if (by > 0) {
+      if (notes[0] + 12 <= top) notes.push(notes.shift()! + 12);
+    } else if (notes.at(-1)! - 12 > bass) notes.unshift(notes.pop()! - 12);
   }
   return [bass, ...notes];
 }
@@ -197,7 +199,7 @@ const BEND_LIMIT = 4;
  * Lets fingers change single notes of the chord: the first finger has the lowest note over the
  * bass, the next one the note above it, and so on. Each moves `by` places up (or down) to the
  * nearest note of the scale that fits the rest and is the step gap away, or closer when none is, or
- * stays when none fits.
+ * stays when none fits under `top`.
  */
 export function bendNotes(
   chord: readonly number[],
@@ -205,6 +207,7 @@ export function bendNotes(
   by: number,
   key: Key,
   gap = 1,
+  top = Infinity,
 ): number[] {
   const out = [...chord];
   // With fewer notes than fingers, the last fingers share the top note.
@@ -213,8 +216,8 @@ export function bendNotes(
     const others = out.filter((_, j) => j !== i);
     for (let n = 0; n < Math.abs(by); n++) {
       const way = Math.sign(by);
-      const far = nearestFit(out[i], others, way, key, n === 0 ? gapSemitones(gap) : 1);
-      out[i] = far ?? nearestFit(out[i], others, way, key, 1) ?? out[i];
+      const far = nearestFit(out[i], others, way, key, top, n === 0 ? gapSemitones(gap) : 1);
+      out[i] = far ?? nearestFit(out[i], others, way, key, top, 1) ?? out[i];
     }
   }
   return out;
@@ -225,6 +228,7 @@ function nearestFit(
   others: readonly number[],
   way: number,
   key: Key,
+  top: number,
   least: number,
 ): number | null {
   const inScale = (n: number) => stepsOf(key.scale).includes(mod(n - key.root, 12));
@@ -232,7 +236,7 @@ function nearestFit(
     const n = note + way * d;
     // The same note twice is no change, and a semitone (or a ninth of one) under another rubs.
     const fits = others.every((o) => ![0, 1].includes(mod(Math.max(n, o) - Math.min(n, o), 12)));
-    if (n > others[0] && inScale(n) && fits) return n;
+    if (n > others[0] && n <= top && inScale(n) && fits) return n;
   }
   return null;
 }

@@ -187,6 +187,7 @@ describe("player", () => {
     progression: "I V VI IV",
     riffs: true,
     gap: 1,
+    limits: { top: 91, leap: 1 },
     tempo: 60,
     meter: 4,
     chordGrid: 0,
@@ -321,6 +322,25 @@ describe("player", () => {
     const { log, frame } = start();
     for (let i = 0; i < 60; i++) frame({ finger: 1 }, 0.02, { ...options, riffs: false });
     expect(log).toEqual([76]);
+  });
+
+  test("melodies never go over the ceiling or leap further than allowed, and keep their beat", () => {
+    for (const format of CHORD_FORMAT_IDS)
+      for (const chordShift of [0, 2])
+        for (let root = 0; root < 12; root++) {
+          const { log, frame, player } = start();
+          const o = { ...options, root, format, gap: 2 };
+          let notes = 0;
+          for (let i = 0; i < 128; i++) {
+            if (i % 8 === 7) player.advance();
+            frame({ finger: Math.floor(i / 16) % 4, chordShift }, 0.5, o);
+            notes++;
+          }
+          expect(log).toHaveLength(notes);
+          expect(Math.max(...log)).toBeLessThanOrEqual(91);
+          const leaps = log.slice(1).map((n, i) => Math.abs(n - log[i]));
+          expect(Math.max(...leaps)).toBeLessThanOrEqual(12);
+        }
   });
 
   test("silence lets go of everything", () => {

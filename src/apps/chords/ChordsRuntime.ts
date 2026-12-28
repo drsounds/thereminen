@@ -35,6 +35,7 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
       progression: s.chordsProgression,
       riffs: s.chordsRiffs,
       gap: s.chordsGap,
+      limits: { top: s.chordsTop, leap: s.chordsLeap },
       tempo: s.chordsTempo,
       meter: s.chordsMeter,
       chordGrid: gridOf(s.chordsTiming, s.chordsMeter),
@@ -97,6 +98,7 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
       // In time, the hand is where it was on the beat, and is first heard on one.
       handNote: (inTime && this.player.lead?.note) || null,
       shift: this.player.lead?.shift ?? 0,
+      limits: options.limits,
       height: s.chordsHeight === "off" && !bending ? null : this.height,
       leadSilent: s.chordsLead === "silent" || (inTime && !this.player.lead),
       fullVolume: s.chordsFingers,

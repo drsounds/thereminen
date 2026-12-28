@@ -38,6 +38,10 @@ export type ChordsSettings = {
   chordsRiffs: boolean;
   /** The fewest steps of the scale that riffs, fingers and the top of the chords move, 1..4. */
   chordsGap: number;
+  /** Octaves the theremin and the melodies leap at most, 1 or 2; 0 for any. */
+  chordsLeap: number;
+  /** The highest note (MIDI) of the theremin, the chords and the melodies. */
+  chordsTop: number;
   chordsLevel: number;
   chordsMelodyLevel: number;
 };
@@ -59,6 +63,8 @@ export const CHORDS_DEFAULTS: ChordsSettings = {
   chordsFingers: true,
   chordsRiffs: true,
   chordsGap: 2,
+  chordsLeap: 1,
+  chordsTop: 91,
   chordsLevel: 50,
   chordsMelodyLevel: 80,
 };

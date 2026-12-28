@@ -14,7 +14,8 @@ one hand sets the pitch while the other sets the volume. Runs in the browser and
   fit them with the fingers of the other hand. A clock keeps you in time: changes wait for the next
   half beat, beat or bar. Bending a finger moves its own note of the chord to one that fits, and
   raising or lowering the hand moves the theremin's note. Each finger of the other hand is its own
-  type of riff, and a step gap sets how far notes leap.
+  type of riff, and a step gap sets how far notes leap. A widest
+  leap and a note ceiling keep them from jumping to far, shrill octaves.
 - **Humming**: a humming voice picks chords and plays melodies on the same beat, in the same key.
   Record a hummed phrase and [Basic Pitch](https://github.com/spotify/basic-pitch) writes it down on
   the device; it comes back as a looping song with chords to play over.

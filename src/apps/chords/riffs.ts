@@ -11,7 +11,7 @@ export type RiffId = (typeof RIFFS)[number];
 const PLACES: Record<RiffId, (n: number) => readonly number[]> = {
   arpeggio: () => [0, 1, 2, 3, 4, 3, 2, 1],
   leaps: () => [1, 3, 0, 2, 4, 1, 5, 3],
-  octaves: (n) => [0, n, 2, 2 + n, 1, 1 + n, 2, n],
+  octaves: (n) => [0, n, 2, 2 + n, 1 + n, 1, 2, n],
   cascade: () => [5, 3, 4, 2, 3, 1, 2, 0],
 };
 

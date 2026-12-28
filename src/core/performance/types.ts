@@ -1,3 +1,5 @@
+import type { NoteLimits } from "./NoteLimiter";
+
 /** Which antenna a hand plays: pitch (the upright rod) or volume (the loop). */
 export type HandRole = "pitch" | "volume";
 
@@ -31,6 +33,8 @@ export type Harmony = {
   handNote: number | null;
   /** The note is moved this many notes of the scale up or down. */
   shift: number;
+  /** Then it is moved by octaves to stay within these. */
+  limits: NoteLimits;
   /** The step the hand is level with, for the marks on the rod; null hides them. */
   height: number | null;
   leadSilent: boolean;

@@ -1,12 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { ChoiceRow, Hint, NumberRow, ToggleRow } from "@/components/rows";
 import { useSettings } from "@/core/apps/settings";
-import { NOTE_NAMES } from "@/core/performance/music";
+import { NOTE_NAMES, noteName } from "@/core/performance/music";
 import { METERS, TIMINGS } from "./BeatClock";
 import { CHORD_GESTURES } from "./handGesture";
-import { CHORD_FORMAT_IDS, CHORD_SCALE_IDS, PROGRESSION_IDS } from "./harmony";
+import { CHORD_FORMAT_IDS, CHORD_SCALE_IDS, CHORD_TOP, PROGRESSION_IDS } from "./harmony";
 import { CHORD_HEIGHTS, CHORD_LEADS, CHORDS_DEFAULTS } from "./settings";
 
+/** Octaves; 0 is any. */
+const LEAPS = [1, 2, 0];
 const ROOTS = NOTE_NAMES.map((_, i) => i);
 
 export function ChordsPanel() {
@@ -79,6 +81,9 @@ export function ChordsPanel() {
       <Hint>{t("chords.riffsHint")}</Hint>
       <NumberRow {...row} k="chordsGap" min={1} max={4} />
       <Hint>{t("chords.gapHint")}</Hint>
+      <ChoiceRow {...row} k="chordsLeap" options={LEAPS} labelOf={(v) => t(`chords.leap.${v}`)} />
+      <NumberRow {...row} k="chordsTop" min={CHORD_TOP} max={108} format={noteName} />
+      <Hint>{t("chords.leapHint")}</Hint>
       <NumberRow {...row} k="chordsMelodyLevel" min={0} max={100} step={5} unit=" %" />
     </>
   );
