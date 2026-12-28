@@ -213,7 +213,7 @@ export function varyNote(
     for (let n = note + 1; n <= Math.min(top, note + reach); n++)
       if (
         stepsOf(key.scale).includes(mod(n - key.root, 12)) &&
-        others.every((o) => o - n !== 1 && !rubs.includes(mod(n - o, 12)))
+        others.every((o) => Math.abs(o - n) !== 1 && !rubs.includes(mod(n - o, 12)))
       )
         return n;
     return null;
