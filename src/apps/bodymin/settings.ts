@@ -5,12 +5,12 @@
 export const BODYMIN_INPUTS = ["auto", "body", "movement"] as const;
 export type BodyminInput = (typeof BODYMIN_INPUTS)[number];
 
-/** What a step does: a note of its own, the next chord (while chords play), or nothing. */
+/** What a step does: a note of its own, the next chord (a note while no chords play), or nothing. */
 export const BODYMIN_STEPS = ["note", "chord", "off"] as const;
 export type BodyminSteps = (typeof BODYMIN_STEPS)[number];
 
 export type BodyminSettings = {
-  /** The whole body plays the theremin instead of the hands. */
+  /** The whole body plays the theremin. The fingers of raised hands still gesture. */
   bodyminOn: boolean;
   bodyminInput: BodyminInput;
   /** How small a movement is heard, %. */
@@ -32,7 +32,7 @@ export const BODYMIN_DEFAULTS: BodyminSettings = {
   bodyminInput: "auto",
   bodyminSensitivity: 50,
   bodyminStill: 20,
-  bodyminSteps: "note",
+  bodyminSteps: "chord",
   bodyminStepLevel: 60,
   bodyminPosture: true,
   bodyminTurn: true,

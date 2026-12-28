@@ -47,10 +47,10 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
       perf.instrument = poseIn(camera, s);
       this.play(perf, s, tuning, dt);
     }
-    const pitch = perf.hand("pitch");
-    const volume = perf.hand("volume");
+    const pitch = perf.reaching("pitch");
+    const volume = perf.reaching("volume");
     // A whole body plays without the instrument, unless a finger reaches for it.
-    const reached = !perf.body || perf.hands.length > 0;
+    const reached = !perf.body || !!pitch || !!volume;
     this.model.group.visible = s.instrumentVisible && reached;
     this.model.setPose(perf.instrument);
     this.model.setGuide(s.noteGuide, s.pitchReach / 100, tuning);
@@ -79,8 +79,8 @@ export class ThereminRuntime implements AppRuntime<ThereminSettings> {
     dt: number,
   ) {
     const depth = s.depthInfluence / 100;
-    const pitchHand = perf.hand("pitch");
-    const volumeHand = perf.hand("volume");
+    const pitchHand = perf.reaching("pitch");
+    const volumeHand = perf.reaching("volume");
 
     let volume: number;
     if (perf.harmony?.fullVolume) {

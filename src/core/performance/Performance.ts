@@ -1,5 +1,5 @@
 import type {
-  BodyLead,
+  Body,
   CameraView,
   Hand,
   Harmony,
@@ -31,8 +31,8 @@ export class Performance {
   harmony: Harmony | null = null;
   /** The notes the pitch is pulled to, the chord's while chords play. */
   notes: NoteSet = { root: 0, steps: [0] };
-  /** Set while a whole body plays instead of the hands. */
-  body: BodyLead | null = null;
+  /** Set while a whole body plays the note and the volume instead of the hands. */
+  body: Body | null = null;
   /** The camera picture; null while there is none. */
   view: CameraView | null = null;
   /** What the Roaming app sees; null while the camera in here is used instead. */
@@ -49,6 +49,15 @@ export class Performance {
 
   hand(role: Hand["role"]): Hand | undefined {
     return this.hands.find((h) => h.role === role);
+  }
+
+  /**
+   * The hand, if it is at the instrument. Those of a whole body are not: they only gesture, and the
+   * body plays the note and the volume. A finger on the screen always reaches it.
+   */
+  reaching(role: Hand["role"]): Hand | undefined {
+    const hand = this.hand(role);
+    return this.body && !hand?.touch ? undefined : hand;
   }
 
   clearMods() {

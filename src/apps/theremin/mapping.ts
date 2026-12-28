@@ -52,6 +52,8 @@ export function pitchDistance(p: Vec3, pose: InstrumentPose, depthInfluence: num
 /** The height of the pitch hand moves its note this many steps at most, up and down. */
 export const HEIGHT_STEPS = 2;
 const STEP_HEIGHT = 0.05;
+const BODY_MIDDLE = 0.55;
+const BODY_STEP = 0.1;
 
 /** Where on the rod step `n` is; 0 is the middle. */
 export const heightOfStep = (n: number) =>
@@ -63,6 +65,13 @@ export function stepAtHeight(p: Vec3, pose: InstrumentPose, before: number): num
   if (Math.abs(height - heightOfStep(before)) < STEP_HEIGHT * 0.65) return before;
   const step = Math.round((height - heightOfStep(0)) / STEP_HEIGHT);
   return Math.max(-HEIGHT_STEPS, Math.min(HEIGHT_STEPS, step));
+}
+
+/** The same for the playing hand of a whole body: `height` 0..1, its middle in front of the chest. */
+export function stepOfBody(height: number, before: number): number {
+  const at = (height - BODY_MIDDLE) / BODY_STEP;
+  if (Math.abs(at - before) < 0.65) return before;
+  return Math.max(-HEIGHT_STEPS, Math.min(HEIGHT_STEPS, Math.round(at)));
 }
 
 /** Distance from a point to the flat volume loop. */

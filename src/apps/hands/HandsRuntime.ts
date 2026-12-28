@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
 import type {
+  Body,
   CameraView,
   Hand,
   HandRole,
@@ -9,6 +10,7 @@ import type {
   RoamingLink,
   Vec3,
 } from "@/core/performance/types";
+import { inPicture, matchHands } from "./bodyHands";
 import { Camera, CameraError, type CameraProblem } from "./Camera";
 import { HandSmoother } from "./HandSmoother";
 import { HandTracker } from "./HandTracker";
@@ -28,6 +30,8 @@ export type CameraStatus =
 
 /** Keeps playing through this many seconds of lost tracking (a blurred frame or two). */
 const HOLD_SECONDS = 0.15;
+/** The same for a hand of a whole body, which is smaller and more often blurred. */
+const HOLD_BODY_HAND = 0.3;
 /** Without a camera the scene is framed as if there was a widescreen one. */
 const VIRTUAL_VIDEO = { width: 1280, height: 720 };
 
@@ -53,6 +57,9 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
   private trackerLoad: Promise<void> | null = null;
   private lastVideoTime = -1;
   private lastSeen = -Infinity;
+  /** The left and right hand of a whole body, and when they were seen. */
+  private bodyHands: ({ points: Vec3[]; at: number } | null)[] = [null, null];
+  private restUntil = 0;
   private single: HandRole | null = null;
   private drawnVersion = -1;
   private pointersWereDown = false;
@@ -234,14 +241,13 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
       this.pointersWereDown = false;
       this.dropHands();
     }
-    // The whole body plays: its hands are too small to track, and it takes the time instead.
-    if (frame.performance.body) return this.dropHands();
-    const { roaming } = frame.performance;
+    const { body, roaming } = frame.performance;
     if (roaming) return this.readRoaming(roaming.frame, frame);
     const video = this.camera?.video;
     if (!video || !this.tracker || video.readyState < 2) return;
     if (video.currentTime === this.lastVideoTime) return;
     this.lastVideoTime = video.currentTime;
+    if (body) return this.readBodyHands(body, this.tracker, video, frame, s);
 
     const size = { width: video.videoWidth, height: video.videoHeight };
     const result = this.tracker.detect(video);
@@ -265,16 +271,69 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
     this.setHands(placed, frame, false, s.handSmoothing / 100);
   }
 
+  /** The raised hands of a whole body. Each is held on its own, so losing one lets go of no chord. */
+  private readBodyHands(
+    { hands: places }: Body,
+    tracker: HandTracker,
+    video: HTMLVideoElement,
+    frame: FrameContext,
+    s: Readonly<HandsSettings>,
+  ) {
+    const mirrored = this.camera!.mirrored;
+    if (places.some((p) => p)) {
+      // The body comes first: on a slow computer the hands only take every other moment.
+      const began = performance.now();
+      if (began < this.restUntil) return;
+      const size = { width: video.videoWidth, height: video.videoHeight };
+      tracker.detectAt(video, places).forEach((hand, side) => {
+        const points = hand && placeHand(hand.image, hand.world, size, s.cameraFov, mirrored);
+        if (points) this.bodyHands[side] = { points, at: frame.time };
+      });
+      const ended = performance.now();
+      this.restUntil = ended + (ended - began);
+    }
+    this.bodyHands = this.bodyHands.map((h) =>
+      h && frame.time - h.at <= HOLD_BODY_HAND ? h : null,
+    );
+    if (!this.bodyHands.some((h) => h)) return this.dropHands();
+    // In a mirror the right hand is on the right, by the rod. It stays that hand when they cross.
+    const pitchSide = mirrored !== frame.performance.instrument.flipped ? 1 : 0;
+    const seen = this.bodyHands.flatMap((h, side) =>
+      h ? [{ points: h.points, role: side === pitchSide ? ("pitch" as const) : "volume" }] : [],
+    ) as { points: Vec3[]; role: HandRole }[];
+    this.setHands(
+      seen.map((h) => h.points),
+      frame,
+      false,
+      s.handSmoothing / 100,
+      seen.map((h) => h.role),
+    );
+  }
+
   /** Roaming has already placed and smoothed the hands, and held them through a blurred picture. */
   private readRoaming(seen: RoamingFrame | null, frame: FrameContext) {
     if (!seen?.hands.length) return this.dropHands();
     if (seen === this.roamingSeen && frame.performance.hands.length > 0) return;
     this.roamingSeen = seen;
-    this.setHands(seen.hands, frame, false);
+    const { body, roaming } = frame.performance;
+    let { hands } = seen;
+    if (body && roaming) {
+      const { picture } = roaming;
+      const wrists = hands.map((points) => inPicture(points[0], picture));
+      const raised = matchHands(wrists, body.hands, picture.width / picture.height);
+      hands = hands.filter((_, i) => raised.includes(i));
+      if (!hands.length) return this.dropHands();
+    }
+    this.setHands(hands, frame, false);
   }
 
-  private setHands(placed: Vec3[][], frame: FrameContext, touch: boolean, smoothing = 0) {
-    const roles = assignRoles(placed, frame.performance.instrument, this.single);
+  private setHands(
+    placed: Vec3[][],
+    frame: FrameContext,
+    touch: boolean,
+    smoothing = 0,
+    roles = assignRoles(placed, frame.performance.instrument, this.single),
+  ) {
     this.single = roles.length === 1 ? roles[0] : null;
     const hands: Hand[] = placed.slice(0, 2).map((raw, i) => {
       const role = roles[i];
@@ -288,6 +347,7 @@ export class HandsRuntime implements AppRuntime<HandsSettings> {
     this.smoothers.pitch.reset();
     this.smoothers.volume.reset();
     this.single = null;
+    this.bodyHands = [null, null];
     if (!this.ctx.performance.playback && this.ctx.performance.hands.length)
       this.ctx.performance.setHands([]);
   }

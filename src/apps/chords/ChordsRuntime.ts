@@ -1,5 +1,5 @@
 import { pitchPoint } from "@/apps/hands/handSpace";
-import { stepAtHeight } from "@/apps/theremin/mapping";
+import { stepAtHeight, stepOfBody } from "@/apps/theremin/mapping";
 import type { AppRuntime, FrameContext, SceneAppContext } from "@/core/apps/types";
 import { gridOf } from "./BeatClock";
 import { ChordPlayer, type ChordOptions } from "./ChordPlayer";
@@ -48,8 +48,14 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
 
     const pitch = perf.hand("pitch");
     const other = s.chordsFingers ? perf.hand("volume") : undefined;
-    this.gesture = !!pitch && makesGesture(pitch, s.chordsGesture, this.gesture);
-    this.height = pitch ? stepAtHeight(pitchPoint(pitch), perf.instrument, this.height) : 0;
+    // A whole body plays chords too, with or without its hands. A hand of it that is lost for a
+    // moment in the middle of a gesture must not make another one when it is back.
+    const body = perf.reaching("pitch") ? null : perf.body;
+    if (pitch) this.gesture = makesGesture(pitch, s.chordsGesture, this.gesture);
+    else if (!body) this.gesture = false;
+    if (body) this.height = stepOfBody(body.height, this.height);
+    else if (pitch) this.height = stepAtHeight(pitchPoint(pitch), perf.instrument, this.height);
+    else this.height = 0;
     // A finger on the screen has no others to bend.
     const bending = s.chordsBends && pitch && !pitch.touch;
     if (bending) this.chordFingers.read(pitch.points);
@@ -65,13 +71,13 @@ export class ChordsRuntime implements AppRuntime<ChordsSettings> {
         time,
         reach: perf.reach,
         note: perf.handNote,
-        noteShift: s.chordsHeight === "note" ? this.height : 0,
+        // The height of a body's hand is its note already.
+        noteShift: s.chordsHeight === "note" && !body ? this.height : 0,
         chordShift: s.chordsHeight === "chord" ? this.height : 0,
         bends: this.chordFingers.held.filter((f) => !(pinching && f === 0)),
         // Down in the lower half of the rod, up in the rest.
         bendBy: this.height || 1,
-        // A whole body plays chords too, without hands to make a gesture with.
-        gesture: pitch ? this.gesture : perf.body ? false : null,
+        gesture: pitch || body ? this.gesture : null,
         touch: !!pitch?.touch,
         finger,
         hum: chordsGuest.hum,
