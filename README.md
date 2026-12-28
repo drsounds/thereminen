@@ -52,3 +52,13 @@ Both builds write `.output/`, so run `build:native-update` before `build:prod`.
 
 More: [ARCHITECTURE.md](ARCHITECTURE.md) for how the code fits together,
 [CAPACITOR_APP.md](CAPACITOR_APP.md) for the Android app, live updates and releases.
+
+## License
+
+Copyright 2026 drsounds. Free software under the [GNU General Public License, version 3](LICENSE).
+
+What others made keeps its own license. In this repository that is the font, Bungalow Sans
+([SIL Open Font License 1.1](https://openfontlicense.org), based on
+[Figtree](https://github.com/erikdkennedy/figtree)), the hand and pose models from
+[MediaPipe](https://github.com/google-ai-edge/mediapipe) (Apache License 2.0), and the Gradle
+wrapper in `android/` (Apache License 2.0).
