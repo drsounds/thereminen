@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { NOTE_NAMES } from "@/core/performance/music";
 import { chordsLink, useChordView } from "./chordsLink";
 
 /** The chord now, the next one and the beat. A tap goes on to the next chord. */
@@ -23,7 +24,7 @@ export function ChordDisplay() {
         → {view.next}
       </span>
       <span className="ui-ink-muted text-xs" data-testid="scale">
-        {t(`chords.scale.${view.scale}`)}
+        {NOTE_NAMES[view.root]} {t(`chords.scale.${view.scale}`)}
       </span>
       {view.riff && <span className="text-xs">{t(`chords.riffValue.${view.riff}`)}</span>}
       {view.beat !== null && (

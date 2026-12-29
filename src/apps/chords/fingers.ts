@@ -14,7 +14,7 @@ export const FINGERS = JOINTS.length;
 
 /** Bent this much a finger starts playing, and this little it stops. */
 const BENT = 0.42;
-const STRAIGHT = 0.3;
+export const STRAIGHT = 0.3;
 
 /** 0 (straight) .. 1 (folded back on itself). */
 export function bendOf(points: readonly Vec3[], finger: number): number {

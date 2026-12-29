@@ -248,7 +248,7 @@ describe("humming along", () => {
       bends: [],
       bendBy: 1,
       parts: NO_MOVES,
-      scale: null,
+      steered: {},
       gesture: null,
       touch: false,
       finger: null,

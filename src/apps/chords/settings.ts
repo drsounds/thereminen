@@ -1,6 +1,7 @@
 import type { Timing } from "./BeatClock";
 import type { ChordGesture } from "./handGesture";
 import type { ChordFormatId, ChordScaleId, ProgressionId } from "./harmony";
+import type { FingerSteer, HandSteer } from "./steering";
 
 /** What the theremin's own voice sings over the chords. */
 export const CHORD_LEADS = ["chord", "scale", "free", "silent"] as const;
@@ -38,6 +39,14 @@ export type ChordsSettings = {
   chordsSigns: boolean;
   /** The volume hand's fingers play melodies, and the volume stays full. */
   chordsFingers: boolean;
+  /** The volume hand changes the key, the scale and the type of chord, each part of it as set below. */
+  chordsSteer: boolean;
+  /** The whole hand, raised and lowered. */
+  chordsSteerHand: HandSteer;
+  chordsSteerIndex: FingerSteer;
+  chordsSteerMiddle: FingerSteer;
+  chordsSteerRing: FingerSteer;
+  chordsSteerLittle: FingerSteer;
   /** Each finger plays its own type of riff instead of one long note. */
   chordsRiffs: boolean;
   /** The fewest steps of the scale that riffs, fingers and the top of the chords move, 1..4. */
@@ -67,6 +76,12 @@ export const CHORDS_DEFAULTS: ChordsSettings = {
   chordsParts: true,
   chordsSigns: true,
   chordsFingers: true,
+  chordsSteer: false,
+  chordsSteerHand: "key",
+  chordsSteerIndex: "format+",
+  chordsSteerMiddle: "scale+",
+  chordsSteerRing: "melody",
+  chordsSteerLittle: "melody",
   chordsRiffs: true,
   chordsGap: 2,
   chordsLeap: 1,
