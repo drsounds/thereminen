@@ -75,6 +75,11 @@
   "settings": {
     "language": "LANGUAGE",
     "build": "Build {{number}} ({{commit}}), {{date}}",
+    "licenses": {
+      "open": "Licenses and source code",
+      "loading": "Loading…",
+      "failed": "Couldn't load the licenses."
+    },
     "backAriaLabel": "Back to all settings",
     "tabsAriaLabel": "Settings groups",
     "search": {

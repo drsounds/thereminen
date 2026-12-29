@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
 import { handTrackerAssets } from "./scripts/vite-plugin-hand-tracker";
+import { licenses } from "./scripts/vite-plugin-licenses";
 import { liveUpdateManifest } from "./scripts/vite-plugin-live-update-manifest";
 
 const getGitCommit = () => {
@@ -35,6 +36,8 @@ const baseConfig = defineConfig({
     plugins: [
       // Copies MediaPipe's WASM into public/mediapipe, so hand tracking works offline.
       handTrackerAssets(),
+      // Lists the licenses of all that is in the build, at /licenses.txt.
+      licenses(),
       VitePWA({
         registerType: "autoUpdate",
         injectRegister: null,

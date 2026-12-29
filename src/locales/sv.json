@@ -75,6 +75,11 @@
   "settings": {
     "language": "SPRÅK",
     "build": "Bygge {{number}} ({{commit}}), {{date}}",
+    "licenses": {
+      "open": "Licenser och källkod",
+      "loading": "Laddar…",
+      "failed": "Det gick inte att ladda licenserna."
+    },
     "backAriaLabel": "Tillbaka till alla inställningar",
     "tabsAriaLabel": "Inställningsgrupper",
     "search": {

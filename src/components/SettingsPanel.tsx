@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppearancePanel } from "@/components/AppearancePanel";
 import { PresetsPanel } from "@/components/PresetsPanel";
-import { Hint } from "@/components/rows";
+import { LicensesDialog } from "@/components/LicensesDialog";
+import { Hint, PanelButton } from "@/components/rows";
 import { SettingRow } from "@/components/SettingRow";
 import {
+  Findable,
   G,
   SETTINGS_GROUPS,
   SettingsNavigator,
@@ -46,6 +49,7 @@ export function SettingsPanel() {
         </G>
       ))}
       <G id="app">
+        <LicensesRow />
         <BuildInfo />
       </G>
     </>
@@ -71,6 +75,19 @@ function LanguageRow() {
       onDec={() => pick(index - 1)}
       onInc={() => pick(index + 1)}
     />
+  );
+}
+
+function LicensesRow() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Findable label={t("settings.licenses.open")}>
+        <PanelButton onClick={() => setOpen(true)}>{t("settings.licenses.open")}</PanelButton>
+      </Findable>
+      {open && <LicensesDialog onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
