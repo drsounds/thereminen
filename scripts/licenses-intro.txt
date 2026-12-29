@@ -1,0 +1,43 @@
+Thereminen
+Copyright 2026 drsounds
+
+Free software under the GNU General Public License, version 3, which is at the end of this file. It
+comes with no warranty. The source code is at https://github.com/drsounds/thereminen
+
+It contains the work of others, under licenses of their own:
+
+- The hand and pose models and MediaPipe, by Google
+  https://github.com/google-ai-edge/mediapipe (Apache License 2.0)
+- Basic Pitch and its model, Copyright 2022 Spotify AB
+  https://github.com/spotify/basic-pitch-ts (Apache License 2.0)
+  This product includes software developed at Spotify AB (http://www.spotify.com/).
+- Bungalow Sans, the letters, based on Figtree
+  https://github.com/erikdkennedy/figtree (SIL Open Font License 1.1)
+- In the Android app also Capacitor (MIT License, below) and AndroidX, by The Android Open Source
+  Project https://developer.android.com/jetpack/androidx (Apache License 2.0)
+- The packages listed below
+
+Their licenses follow.
+
+
+Parts of TensorFlow.js Layers are under the MIT License:
+
+Copyright 2018 Google LLC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

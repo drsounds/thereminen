@@ -68,3 +68,6 @@ What others made keeps its own license. In this repository that is the font, Bun
 [Figtree](https://github.com/erikdkennedy/figtree)), the hand and pose models from
 [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Apache License 2.0), and the Gradle
 wrapper in `android/` (Apache License 2.0).
+
+Every build lists the licenses of all that is in it at `/licenses.txt`, also under _Settings, General_
+(`scripts/vite-plugin-licenses.ts`).
